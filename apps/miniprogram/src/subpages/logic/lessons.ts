@@ -87,11 +87,11 @@ export const HOWTO: Record<string, Text[]> = {
   ],
   fox: [
     { zh: '点岸上的人，他会跳上船。点船上的人，他会下到船靠着的岸。', en: 'Tap someone on the bank to board. Tap someone on the boat to step off.' },
-    { zh: '再点下面的按钮。按钮上写着开到哪一岸，船就会划过去。', en: 'Then tap the button. It names the bank, and the boat rows there.' },
+    { zh: '再点船旁边的箭头，船就会划到对面。', en: 'Then tap the arrow beside the boat. It rows to the other bank.' },
     { zh: '你不在的岸上，狐狸会吃鸡，鸡会吃米。', en: 'If you leave, the fox eats the hen, and the hen eats the rice.' },
   ],
   family: [
-    { zh: '点人上船，点船上的人下船，再点下面的按钮把船划过去。', en: 'Tap to board, tap again to step off, then tap the button to row across.' },
+    { zh: '点人上船，点船上的人下船，再点船旁边的箭头把船划过去。', en: 'Tap to board, tap again to step off, then tap the arrow beside the boat.' },
     { zh: '船最多载重 2。爸妈各是 2，两个孩子各是 1。', en: 'The boat holds 2. Each parent is 2, each child is 1.' },
   ],
   lamp1: [

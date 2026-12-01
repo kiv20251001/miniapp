@@ -21,6 +21,7 @@ import {
   INITIAL_SOUND,
   LAB_FINALS,
   NASAL_PAIRS,
+  NO_STANDALONE,
   THREE_PART,
   WHOLE,
   WHOLE_SET,
@@ -94,6 +95,7 @@ function clearTimers() {
   timers.forEach(clearTimeout)
   timers = []
   blending.value = false
+  blendStep.value = -1
 }
 
 function vibrate(type: 'light' | 'medium' | 'heavy') {
@@ -193,6 +195,7 @@ const finalGroup = computed(() => groupOf(curFinal.value) ?? 'single')
 const finalGlide = computed(() => (finalGroup.value === 'compound' ? glide(curFinal.value) : null))
 const finalNote = computed(() => {
   const item = curFinal.value
+  if (NO_STANDALONE.has(item)) return pick(FINAL_NOTES.ong, en.value)
   if (item === 'er') return pick(FINAL_NOTES.er, en.value)
   if (item === 'ie' || item === 've') return pick(FINAL_NOTES.ehat, en.value)
   if (finalGroup.value === 'single') return pick(MOUTH_TIP[item], en.value)
@@ -205,6 +208,7 @@ function tapFinal(item: string) {
   curFinal.value = item
   finalBump.value += 1
   vibrate('light')
+  if (NO_STANDALONE.has(item)) uni.showToast({ title: t('ong 不能单独成音节'), icon: 'none', duration: 2500 })
   play(FINAL_SOUND[item])
   passGuide('tap')
 }
@@ -340,7 +344,10 @@ function partLit(part: Part) {
 
 const labNotes = computed(() => {
   const notes: string[] = []
-  if (!labSpell.value) notes.push(pick(labFinal.value === 'er' && labInitial.value ? SPELL_NOTES.er : SPELL_NOTES.none, en.value))
+  if (!labSpell.value) {
+    const note = labFinal.value === 'er' && labInitial.value ? SPELL_NOTES.er : NO_STANDALONE.has(labFinal.value) && !labInitial.value ? SPELL_NOTES.ong : SPELL_NOTES.none
+    notes.push(pick(note, en.value))
+  }
   else {
     if (labSpell.value.dropDots) notes.push(pick(SPELL_NOTES.dots, en.value))
     if (labSpell.value.yw) notes.push(pick(SPELL_NOTES.yw, en.value))
@@ -389,41 +396,45 @@ function randomLab() {
   }
 }
 
+/** 介母不标调，用一声呼读，和屏幕上的 i、u、ü 对应。 */
 function medialKey(medial: string) {
   if (medial === 'i') return 'yi1'
   if (medial === 'u') return 'wu1'
   return 'yu1'
 }
 
-/** 两拼：声母、韵母、整音节。三拼：声母、介母、韵母、整音节（声短、介快、韵母响）。 */
-function blend() {
+/** 韵母这一步读韵母本身，带上当前声调。ong 没有零声母音节，直接读 ong。 */
+function finalKey(final: string, tone: Tone) {
+  if (NO_STANDALONE.has(final)) return soundKey(final, tone)
+  const alone = spell('', final)
+  return alone ? soundKey(alone.base, tone) : FINAL_SOUND[final]
+}
+
+/** 两拼：声母、韵母、整音节。三拼：声母、介母、韵母、整音节。一段念完再念下一段。 */
+async function blend() {
   const done = labSpell.value
   if (!done || blending.value) return
   clearTimers()
+  const run = follow
   blending.value = true
   const steps: Array<{ key: string; step: number }> = []
   if (labInitial.value) steps.push({ key: INITIAL_SOUND[labInitial.value], step: 0 })
   const split = labSplit.value
   if (split) {
-    const alone = spell('', split[1])
     steps.push({ key: medialKey(split[0]), step: 1 })
-    steps.push({ key: alone ? soundKey(alone.base, labTone.value) : soundKey(split[1], labTone.value), step: 2 })
+    steps.push({ key: finalKey(split[1], labTone.value), step: 2 })
   } else {
-    const alone = spell('', labFinal.value)
-    steps.push({ key: alone ? soundKey(alone.base, labTone.value) : FINAL_SOUND[labFinal.value], step: 2 })
+    steps.push({ key: finalKey(labFinal.value, labTone.value), step: 2 })
   }
   steps.push({ key: soundKey(done.base, labTone.value), step: 3 })
-  const times = !labInitial.value ? [0, 900] : split ? [0, 420, 760, 1680] : [0, 700, 1600]
-  steps.forEach((item, index) => {
-    later(() => {
-      blendStep.value = item.step
-      play(item.key)
-    }, times[index] ?? index * 800)
-  })
-  later(() => {
-    blending.value = false
-    blendStep.value = -1
-  }, (times[times.length - 1] ?? 0) + 1100)
+  for (const item of steps) {
+    if (run !== follow) return
+    blendStep.value = item.step
+    await play(item.key)
+  }
+  if (run !== follow) return
+  blending.value = false
+  blendStep.value = -1
 }
 
 // 声调

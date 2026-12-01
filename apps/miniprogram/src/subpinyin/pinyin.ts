@@ -40,12 +40,15 @@ export const FINAL_GROUPS: Array<{ id: FinalGroup; finals: string[] }> = [
 ]
 export const FINALS: string[] = FINAL_GROUPS.flatMap((group) => group.finals)
 
-/** 韵母单独念时用的音节 */
+/** 韵母单独念时用的音节。ong 不是音节，ong1 只在点韵母和拼读时当韵母本身来读。 */
 export const FINAL_SOUND: Record<string, string> = {
   a: 'a1', o: 'o1', e: 'e1', i: 'yi1', u: 'wu1', v: 'yu1',
   ai: 'ai1', ei: 'ei1', ui: 'wei1', ao: 'ao1', ou: 'ou1', iu: 'you1', ie: 'ye1', ve: 'yue1', er: 'er2',
   an: 'an1', en: 'en1', in: 'yin1', un: 'wen1', vn: 'yun1', ang: 'ang1', eng: 'eng1', ing: 'ying1', ong: 'ong1',
 }
+
+/** 不能单独成音节。点它要说明；和声母拼的时候仍然把这个韵母读出来。 */
+export const NO_STANDALONE = new Set(['ong'])
 
 /** 前鼻音和后鼻音一一对应的几对 */
 export const NASAL_PAIRS: Array<[string, string]> = [['an', 'ang'], ['en', 'eng'], ['in', 'ing'], ['un', 'ong']]
@@ -165,11 +168,14 @@ export type Spell = {
 /** 声母加韵母拼成音节；普通话里没有这个音就返回 null。initial 为空表示零声母。 */
 export function spell(initial: string, final: string): Spell | null {
   if (!initial) {
+    if (NO_STANDALONE.has(final)) return null
     const alone = ALONE[final] ?? final
     return isSyllable(alone) ? { base: alone, dropDots: false, yw: alone !== final } : null
   }
   if (final === 'er') return null
   if (initial === 'y' || initial === 'w') return null
+  // j q x 后面的 u 其实是 ü，韵母要选 ü（写成 v）。选了 u 不能拼出 ju、juan 这种音。
+  if ('jqx'.includes(initial) && final.startsWith('u')) return null
   let tail = final
   let dropDots = false
   if ('jqx'.includes(initial) && final.startsWith('v')) {

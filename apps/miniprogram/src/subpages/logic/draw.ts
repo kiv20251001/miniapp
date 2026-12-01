@@ -343,6 +343,17 @@ function riverLayout(scene: Scene) {
       const cy = boatY + 34
       spots.push({ name: `rider:${id}`, x: cx - 18, y: cy - 26, w: 36, h: 52 })
     })
+    const riding = Math.abs(scene.boat - round.boat) <= 0.04
+    if (riding) {
+      const goRight = round.boat === 0
+      spots.push({
+        name: 'go:cross',
+        x: goRight ? boatX + boatW + 6 : boatX - 50,
+        y: boatY + 18,
+        w: 44,
+        h: 44,
+      })
+    }
   }
   return { bankW, top, bodyH, riverX, riverW, boatX, boatY, boatW, boatH, spots }
 }
@@ -384,9 +395,12 @@ function paintRiver(ctx: Pen, scene: Scene) {
   ctx.fillStyle = '#c49a6c'
   ctx.fillRect(pierX, box.boatY + 20, 26, 8)
   drawBoat(ctx, box.boatX, box.boatY, box.boatW, box.boatH)
+  const arrow = box.spots.find((spot) => spot.name === 'go:cross')
+  if (arrow && round.kind === 'river') drawGoArrow(ctx, arrow.x + 22, arrow.y + 22, round.boat === 0 ? 1 : -1, scene.time)
   const prey = scene.eat?.who === 'fox' ? 'hen' : scene.eat?.who === 'hen' ? 'rice' : ''
   const hunter = scene.eat?.who ?? ''
   box.spots.forEach((spot) => {
+    if (!spot.name.startsWith('rider:')) return
     const id = spot.name.slice(6)
     if (scene.eat && (id === hunter || id === prey)) return
     const aboard = round.aboard.includes(id)
@@ -1087,6 +1101,28 @@ function ear(ctx: Pen, x: number, y: number, rot: number, scale: number) {
   ctx.fillStyle = '#f6c1cf'
   ctx.beginPath()
   ctx.ellipse(0, -12, 1.6, 7, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+function drawGoArrow(ctx: Pen, x: number, y: number, dir: 1 | -1, time: number) {
+  ctx.save()
+  ctx.translate(x, y + Math.sin(time * 0.1) * 2)
+  if (dir < 0) ctx.scale(-1, 1)
+  ctx.fillStyle = 'rgba(255, 122, 69, 0.22)'
+  ctx.beginPath()
+  ctx.arc(0, 0, 22, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#ff7a45'
+  ctx.beginPath()
+  ctx.arc(0, 0, 16, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#fff'
+  ctx.beginPath()
+  ctx.moveTo(-3, -7)
+  ctx.lineTo(8, 0)
+  ctx.lineTo(-3, 7)
+  ctx.closePath()
   ctx.fill()
   ctx.restore()
 }

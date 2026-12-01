@@ -82,6 +82,7 @@ export const FINAL_NOTES = {
   ehat: { zh: 'ie、üe 里的 e 念「ê」', en: 'The e in ie and üe sounds like “eh”' },
   front: { zh: '舌尖顶住上牙床', en: 'Tongue tip touches behind the top teeth' },
   back: { zh: '舌根往后缩，声音从鼻子出来', en: 'Back of the tongue rises, sound goes through the nose' },
+  ong: { zh: 'ong 不能单独成音节，没有这个字音。它只能和声母拼，比如 hōng、dōng。下面这个音只是韵母本身。', en: 'ong cannot be a syllable on its own. It only joins an initial, as in hōng or dōng. The sound you hear is just the final.' },
 }
 
 export const DOT_RULE: Text = { zh: '小 ü 见到 j q x y，去掉两点还念 ü', en: 'After j, q, x, y, ü drops its dots but still sounds like ü' }
@@ -99,6 +100,7 @@ export const SPELL_NOTES = {
   yw: { zh: '没有声母时，i 开头写 y，u 开头写 w，ü 开头写 yu', en: 'With no initial, i becomes y, u becomes w, ü becomes yu' },
   short: { zh: 'iou、uei、uen 和声母拼时写成 iu、ui、un', en: 'iou, uei and uen shorten to iu, ui and un after an initial' },
   er: { zh: 'er 不和声母拼', en: 'er never joins an initial' },
+  ong: { zh: 'ong 不能单独成音节，先选一个声母，比如 h、d', en: 'ong cannot stand alone. Pick an initial first, such as h or d.' },
 }
 
 export const TONE_NAMES: Text[] = [

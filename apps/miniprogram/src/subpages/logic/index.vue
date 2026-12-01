@@ -3,6 +3,7 @@ import { computed, getCurrentInstance, nextTick, onMounted, ref, watch } from 'v
 import { onReady, onShareAppMessage, onShareTimeline, onUnload } from '@dcloudio/uni-app'
 import { TOOL_SHARE_TITLES, toolMoments, toolShare, useSearchTitle } from '@/utils/share'
 import { useFamilyPage } from '@/composables/useFamilyPage'
+import { ensureSession } from '@/stores/family'
 import { usePageBackground, useThemePage } from '@/utils/wx-theme'
 import PageHeader from '@/components/PageHeader.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -47,13 +48,13 @@ import {
 } from './play'
 import { type PackPiece } from './more'
 
-useFamilyPage()
+const family = useFamilyPage()
 const themeClass = useThemePage()
 const pageBg = usePageBackground()
 const instance = getCurrentInstance()
 const en = computed(() => isEn())
 
-const SAVE_KEY = 'uday-logic-gate-v3'
+const SAVE_KEY = 'uday-logic-gate-v5'
 const last = STAGES.length - 1
 
 type Point = { x: number; y: number }
@@ -81,11 +82,20 @@ function pointOf(event: TouchLike): Point | null {
   return { x: touch.clientX ?? touch.pageX ?? touch.x ?? 0, y: touch.clientY ?? touch.pageY ?? touch.y ?? 0 }
 }
 
-function readCleared() {
-  const raw = uni.getStorageSync(SAVE_KEY)
+function readSaved(key: string) {
+  const raw = uni.getStorageSync(key)
+  if (raw === '' || raw === null || raw === undefined) return null
   const value = Number(raw)
-  if (raw === '' || raw === null || raw === undefined || !Number.isInteger(value) || value < 0) return -1
-  return Math.min(value, last)
+  return Number.isInteger(value) && value >= 0 ? value : -1
+}
+
+function readCleared() {
+  const value = readSaved(SAVE_KEY)
+  if (value !== null) return Math.min(value, last)
+  const v4 = readSaved('uday-logic-gate-v4')
+  if (v4 !== null) return Math.min(v4 <= 3 ? v4 : Math.max(3, v4 - 3), last)
+  const v3 = readSaved('uday-logic-gate-v3')
+  return v3 === null ? -1 : Math.min(v3, last)
 }
 
 let timers: Array<ReturnType<typeof setTimeout>> = []
@@ -154,11 +164,10 @@ const scaleView = computed(() => {
   const tilt = !showing || !last ? 0 : last.result === 'L' ? -12 : last.result === 'R' ? 12 : 0
   return { left: item.left, right: item.right, tray, tilt, even: showing && last.result === '=' }
 })
-const sailing = computed(() => round.value.kind === 'river' && Math.abs(boatT.value - round.value.boat) > 0.04)
-const sailText = computed(() => {
-  if (round.value.kind !== 'river') return t('开到右岸')
-  const goingTo = sailing.value ? round.value.boat : ((round.value.boat ^ 1) as 0 | 1)
-  return goingTo === 1 ? t('开到右岸') : t('开到左岸')
+const sailing = computed(() => {
+  const item = round.value
+  if (item.kind === 'river') return Math.abs(boatT.value - item.boat) > 0.04
+  return false
 })
 
 let gesture = 0
@@ -558,8 +567,22 @@ function apply(move: Move): number | string {
   return ''
 }
 
-function playAnswer() {
+async function playAnswer() {
   if (answering.value || busy.value || mark.value === 'right') return
+  if (!family.familyId) await ensureSession()
+  if (!family.familyId) {
+    uni.showModal({
+      title: t('先创建家庭'),
+      content: t('登录并创建家庭后，才能看答案。'),
+      confirmText: t('去创建'),
+      cancelText: t('先看看'),
+      confirmColor: '#ff7a45',
+      success: (res) => {
+        if (res.confirm) uni.navigateTo({ url: '/pages/login/index' })
+      },
+    })
+    return
+  }
   clearTimers()
   mark.value = ''
   note.value = null
@@ -600,7 +623,8 @@ function playAnswer() {
 }
 
 function onSail() {
-  if (locked() || sailing.value || round.value.kind !== 'river') return
+  if (locked() || sailing.value) return
+  if (round.value.kind !== 'river') return
   const result = apply({ op: 'cross' })
   if (typeof result === 'string' && result) fail(result)
 }
@@ -647,6 +671,10 @@ function onScalePlace(zone: 'left' | 'right' | 'tray') {
 }
 
 function onTap(name: string) {
+  if (name === 'go:cross') {
+    onSail()
+    return
+  }
   const item = round.value
   if (item.kind === 'cage' && (name.startsWith('hen:') || name.startsWith('rabbit:'))) {
     const who = name.startsWith('hen:') ? 'hen' : 'rabbit'
@@ -1226,13 +1254,7 @@ onUnload(() => {
         @turn="onCipherTurn"
       />
 
-      <view v-if="round.kind === 'river'" class="choices">
-        <view class="choice press" :class="{ off: sailing || answering }" hover-class="press-on" hover-stay-time="80" @click="onSail">
-          <text>{{ sailText }}</text>
-        </view>
-      </view>
-
-      <view v-else-if="round.kind === 'code'" class="code-pad">
+      <view v-if="round.kind === 'code'" class="code-pad">
         <view class="choices">
           <view v-for="color in 6" :key="color" class="swatch press" :style="{ background: CODE_COLORS[color - 1] }" hover-class="press-on" hover-stay-time="80" @click="onCodeColor(color - 1)" />
         </view>
@@ -1271,7 +1293,7 @@ onUnload(() => {
       </view>
     </view>
 
-    <view v-if="hintOpen" class="mask" @click="hintOpen = false" @touchmove.stop.prevent="keepHint">
+    <view v-if="hintOpen" class="mask hint-mask" @click="hintOpen = false" @touchmove.stop.prevent="keepHint">
       <view class="hint-card" @click.stop>
         <text class="hint-title">{{ t('怎么玩') }}</text>
         <text v-for="(line, index) in howto" :key="index" class="hint-line">{{ index + 1 }}. {{ pick(line, en) }}</text>
@@ -1354,9 +1376,10 @@ onUnload(() => {
 .panel { margin-top: 14px; }
 .panel-title { display: block; color: var(--ink); font-size: 14px; font-weight: 750; }
 .tip { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.hint-mask { align-items: flex-start; justify-content: center; padding-top: 18vh; }
 .hint-card {
-  flex: 1; min-width: 0; box-sizing: border-box;
-  margin: 0 16px calc(16px + var(--safe-bottom));
+  flex: none; width: calc(100% - 48px); max-width: 320px; box-sizing: border-box;
+  margin: 0 24px;
   padding: 18px 16px 16px; border-radius: 22px; background: var(--paper);
   box-shadow: var(--elev-lg);
 }

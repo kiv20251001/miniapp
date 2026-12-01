@@ -1,5 +1,5 @@
 /**
- * 拼音的声音：scripts/build-pinyin-audio.mjs 打包的真人音节录音 pinyin-v3.bin，放云存储（cloud-storage/pinyin）。
+ * 拼音的声音：scripts/build-pinyin-audio.mjs 打包的真人音节录音 pinyin-v4.bin，放云存储（cloud-storage/pinyin）。
  * 第一次用时下载并存在本地，之后直接读。播放一个词时把几个音节的 MP3 片段接成一个文件再放。
  *
  * 文件格式：'UPY1' + u32 文件头长度 + JSON 文件头（items: { ma1: [偏移, 长度] }）+ MP3 数据，偏移从数据开头算。
@@ -8,7 +8,7 @@ import { reactive } from 'vue'
 import { cloudFile } from '@/config'
 import { parse, soundKey, type Tone } from './pinyin'
 
-const FILE = 'pinyin/pinyin-v3.bin'
+const FILE = 'pinyin/pinyin-v4.bin'
 const SOURCE = cloudFile(FILE)
 /** 64kbps 左右。估短了会提前停，所以按更低的码率留出余量。 */
 const BYTES_PER_SECOND = 5000
@@ -44,7 +44,7 @@ function hash(value: string) {
   return (h >>> 0).toString(36)
 }
 
-const cachePath = () => `${api().env.USER_DATA_PATH}/pinyin-v3-${hash(SOURCE)}.bin`
+const cachePath = () => `${api().env.USER_DATA_PATH}/pinyin-v4-${hash(SOURCE)}.bin`
 
 function exists(path: string) {
   return new Promise<boolean>((resolve) => api().getFileSystemManager().access({ path, success: () => resolve(true), fail: () => resolve(false) }))
