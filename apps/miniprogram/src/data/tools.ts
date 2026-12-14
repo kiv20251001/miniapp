@@ -70,4 +70,10 @@ export const TOOLS: ToolEntry[] = [
     image: '/static/tools/pinyin.png',
     url: '/subpinyin/index',
   },
+  {
+    key: 'cell',
+    name: '3D 细胞结构',
+    image: '/static/tools/cell.png',
+    url: '/subsolar/cell/index',
+  },
 ]

@@ -53,6 +53,10 @@
         {
           "path": "body/index",
           "style": { "navigationBarTitleText": "3D 人体器官" }
+        },
+        {
+          "path": "cell/index",
+          "style": { "navigationBarTitleText": "3D 细胞结构" }
         }
       ]
     }

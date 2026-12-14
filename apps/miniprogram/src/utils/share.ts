@@ -40,7 +40,7 @@ export function momentsShare() {
 
 /** 工具箱和各个工具转发时的标题，写清楚能用它做什么。 */
 export const TOOL_SHARE_TITLES = {
-  toolbox: '字帖、计算题、认识时钟、3D 太阳系、认识分数、3D 几何体、单位换算、3D 人体器官、逻辑思维、拼音听写，孩子练习的小工具都在这',
+  toolbox: '字帖、计算题、认识时钟、3D 太阳系、认识分数、3D 几何体、单位换算、3D 人体器官、3D 细胞结构、逻辑思维、拼音听写，孩子练习的小工具都在这',
   copybook: '输入汉字或英文单词，一键生成田字格字帖，A4 直接打印',
   maths: '凑十法、破十法、加减混合，一键生成计算练习题',
   make10: '凑十法练习题一键生成，A4 打印直接练',
@@ -66,6 +66,8 @@ export const TOOL_SHARE_TITLES = {
   pinyinQuiz: '拼音小测验：听声调、标声调、认音节、读汉字，你能答对几题？',
   pinyinDictate: '拼音听写：家长输好词语，手机一个个报，孩子写完一起对答案',
   pinyinPrint: '拼音练习题：看拼音写词语、给汉字注音、标声调、前后鼻音，A4 打印',
+  cell: '3D 细胞结构：转一转、拆开看，认识动植物细胞、原核细菌、病毒与 DNA/RNA',
+  cellCompare: '生物对照记忆：动植物与原核细胞、细胞与病毒、DNA 与 RNA 一表看懂',
 } as const
 
 export type ToolShareKey = keyof typeof TOOL_SHARE_TITLES
@@ -102,6 +104,8 @@ const TOOL_SHARE_IMAGES: Record<ToolShareKey, string> = {
   pinyinQuiz: 'pinyin',
   pinyinDictate: 'pinyin',
   pinyinPrint: 'pinyin',
+  cell: 'cell',
+  cellCompare: 'cell',
 }
 
 export function toolShare(key: ToolShareKey, path: string): ShareContent {

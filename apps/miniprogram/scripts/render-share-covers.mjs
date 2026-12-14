@@ -497,6 +497,39 @@ async function toolboxArt() {
 }
 
 const ORANGE = ['#ff7a45', '#fff1e8']
+function cellArt() {
+  return card(`
+    <defs>
+      <radialGradient id="cMem" cx="0.38" cy="0.34" r="0.72">
+        <stop offset="0" stop-color="#f7f2ff"/><stop offset="0.65" stop-color="#dac8f7"/><stop offset="1" stop-color="#a583dc"/>
+      </radialGradient>
+      <radialGradient id="cNuc" cx="0.38" cy="0.35" r="0.7">
+        <stop offset="0" stop-color="#b983ff"/><stop offset="1" stop-color="#6d3eb5"/>
+      </radialGradient>
+    </defs>
+    <circle cx="108" cy="118" r="76" fill="url(#cMem)" stroke="#8b65cb" stroke-width="3.5"/>
+    <circle cx="100" cy="108" r="28" fill="url(#cNuc)"/>
+    <circle cx="94" cy="102" r="9.5" fill="#472185"/>
+    <g transform="translate(148 138) rotate(-30)">
+      <rect x="-20" y="-11" width="40" height="22" rx="11" fill="#e86a4c"/>
+      <path d="M-13 0c3-5 6 5 10 0s6 5 10 0s5 5 6 0" fill="none" stroke="#ffe5d6" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(68 152) rotate(22)">
+      <rect x="-18" y="-10" width="36" height="20" rx="10" fill="#3eb170"/>
+      <path d="M-8 -4v8M0 -5v10M8 -4v8" stroke="#dcfce7" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <path d="M128 74c12 5 19 15 19 26" fill="none" stroke="#c87e96" stroke-width="5" stroke-linecap="round"/>
+    <path d="M122 65c15 5 25 18 27 33" fill="none" stroke="#df99b0" stroke-width="4" stroke-linecap="round"/>
+    <rect x="20" y="218" width="54" height="26" rx="13" fill="#f0ecff"/>
+    <text x="47" y="235" text-anchor="middle" font-family="${SANS}" font-size="11.5" font-weight="700" fill="#7c5cf0">细胞</text>
+    <rect x="81" y="218" width="54" height="26" rx="13" fill="#fff0e8"/>
+    <text x="108" y="235" text-anchor="middle" font-family="${SANS}" font-size="11.5" font-weight="700" fill="#e8582c">病毒</text>
+    <rect x="142" y="218" width="54" height="26" rx="13" fill="#e6f5ec"/>
+    <text x="169" y="235" text-anchor="middle" font-family="${SANS}" font-size="11.5" font-weight="700" fill="#17824a">DNA</text>
+    <text x="108" y="268" text-anchor="middle" font-family="${SANS}" font-size="11.5" font-weight="600" fill="#6b7385">自由旋转 · 展开结构 · 课本讲解</text>
+  `)
+}
+
 const GREEN = ['#17824a', '#e6f5ec']
 const BLUE = ['#3b82f6', '#eaf2ff']
 const PURPLE = ['#7c5cf0', '#f0ecff']
@@ -578,6 +611,13 @@ const covers = [
     title: '拼音听写', sub: '认一认、拼一拼、听一听、写一写',
     tags: [['四声', ...ORANGE], ['手机报听写', ...BLUE], ['A4 打印', ...GREEN]],
     art: pinyinArt(),
+  },
+  {
+    file: 'share/cell.jpg',
+    accent: '#9865a9', accent2: '#3eb170',
+    title: '3D 细胞结构', sub: '细胞 · 病毒 · DNA 与 RNA',
+    tags: [['自由旋转', ...PURPLE], ['展开观察', ...ORANGE], ['课本考点', ...GREEN]],
+    art: cellArt(),
   },
 ]
 

@@ -256,6 +256,45 @@ function pinyin() {
     </g>`
 }
 
+/** 3D 细胞结构：柔和的剖面细胞，里面是细胞核、线粒体和绿色叶绿体。 */
+function cell() {
+  return `
+    <defs>
+      <radialGradient id="cellBody" cx="0.38" cy="0.32" r="0.72">
+        <stop offset="0" stop-color="#f5efff"/>
+        <stop offset="0.65" stop-color="#d7c4f5"/>
+        <stop offset="1" stop-color="#a585dc"/>
+      </radialGradient>
+      <radialGradient id="cellNuc" cx="0.38" cy="0.35" r="0.7">
+        <stop offset="0" stop-color="#b983ff"/>
+        <stop offset="1" stop-color="#6d3eb5"/>
+      </radialGradient>
+      <linearGradient id="mito" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffad7a"/>
+        <stop offset="1" stop-color="#e35d42"/>
+      </linearGradient>
+      <linearGradient id="chloro" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7ce09b"/>
+        <stop offset="1" stop-color="#2fa366"/>
+      </linearGradient>
+    </defs>
+    <circle cx="60" cy="60" r="46" fill="url(#cellBody)" stroke="#8b65cb" stroke-width="3.2"/>
+    <circle cx="56" cy="54" r="17" fill="url(#cellNuc)"/>
+    <circle cx="52" cy="50" r="6" fill="#472185"/>
+    <g transform="translate(83 72) rotate(-32)">
+      <rect x="-12" y="-6.5" width="24" height="13" rx="6.5" fill="url(#mito)"/>
+      <path d="M-8 0c2-3 4 3 6 0s4 3 6 0s4 3 4 0" stroke="#ffe5d6" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(36 80) rotate(22)">
+      <rect x="-11" y="-6" width="22" height="12" rx="6" fill="url(#chloro)"/>
+      <path d="M-5 -2v4M0 -3v6M5 -2v4" stroke="#dcfce7" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <path d="M72 34c7 3 11 9 11 16" stroke="#c87e96" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M68 29c9 3 15 11 16 20" stroke="#df99b0" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="33" cy="40" r="3.2" fill="#f3b755"/>
+    <circle cx="88" cy="46" r="2.6" fill="#5aa6e6"/>`
+}
+
 function soon() {
   return `
     <defs>
@@ -268,7 +307,7 @@ function soon() {
     <circle cx="60" cy="91" r="6.5" fill="url(#mark)"/>`
 }
 
-const icons = { copybook, maths, clock, pizza, solar, cube, units, body, logic, pinyin, soon }
+const icons = { copybook, maths, clock, pizza, solar, cube, units, body, logic, pinyin, cell, soon }
 
 await mkdir(outDir, { recursive: true })
 const font = await openFontOptions()
