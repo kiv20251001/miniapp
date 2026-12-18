@@ -66,6 +66,7 @@ export const TOOL_SHARE_TITLES = {
   pinyinQuiz: '拼音小测验：听声调、标声调、认音节、读汉字，你能答对几题？',
   pinyinDictate: '拼音听写：家长输好词语，手机一个个报，孩子写完一起对答案',
   pinyinPrint: '拼音练习题：看拼音写词语、给汉字注音、标声调、前后鼻音，A4 打印',
+  phonics: '自然拼读闯关：跟小邮差去像素小镇找物品，拼读、听写、组句开门',
   cell: '3D 细胞结构：转一转、拆开看，认识动植物细胞、原核细菌、病毒与 DNA/RNA',
   cellCompare: '生物对照记忆：动植物与原核细胞、细胞与病毒、DNA 与 RNA 一表看懂',
 } as const
@@ -104,6 +105,7 @@ const TOOL_SHARE_IMAGES: Record<ToolShareKey, string> = {
   pinyinQuiz: 'pinyin',
   pinyinDictate: 'pinyin',
   pinyinPrint: 'pinyin',
+  phonics: 'phonics',
   cell: 'cell',
   cellCompare: 'cell',
 }

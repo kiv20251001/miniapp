@@ -256,6 +256,30 @@ function pinyin() {
     </g>`
 }
 
+/** 自然拼读闯关：30 格像素邮差，帽徽是一封信，手里举着 ABC。 */
+function phonics() {
+  return `
+    <g transform="scale(4)" fill="#572f24">
+      <path d="M9 2h12v1h3v1h1v2h1v5h-1v2h1v4h-2v2H6v-2H4v-4h1v-2H4V6h1V4h1V3h3z"/>
+      <path fill="#a15332" d="M6 10h18v6H6z"/>
+      <path fill="#ffce92" d="M8 11h14v3h3v2h-3v3H8v-3H5v-2h3z"/>
+      <path fill="#ffe1af" d="M9 11h12v2h1v4h-2v1H10v-1H8v-4h1z"/>
+      <path d="M10 12h2v3h-2zM18 12h2v3h-2zM13 15h1v1h2v-1h1v1h-1v1h-2v-1h-1z"/>
+      <path fill="#f58c65" d="M8 15h2v1H8zM20 15h2v1h-2z"/>
+      <path fill="#54ad48" d="M9 3h12v1h3v2h1v3H5V6h1V4h3z"/>
+      <path fill="#99dc55" d="M9 3h11v1H9v1H7v2H6V5h1V4h2z"/>
+      <path fill="#216543" d="M5 8h20v2h-3v1H8v-1H5z"/>
+      <path fill="#ffcb42" d="M12 5h6v4h-6z"/>
+      <path d="M12 5l3 2 3-2" stroke="#9c5026" stroke-width=".7" fill="none"/>
+      <path d="M3 18h24v10H3z"/>
+      <path fill="#ffb936" d="M4 19h22v8H4z"/>
+      <path fill="#ffe278" d="M4 19h22v1h-3v1h-2v1H9v-1H7v-1H4z"/>
+      <text x="15" y="26" text-anchor="middle" font-family="${OPEN_SANS}" font-size="7.5" font-weight="700">ABC</text>
+      <path d="M2 21h1v-1h3v1h1v4H6v1H3v-1H2zM23 21h1v-1h3v1h1v4h-1v1h-3v-1h-1z"/>
+      <path fill="#ffdaa5" d="M3 21h3v4H3zM24 21h3v4h-3z"/>
+    </g>`
+}
+
 /** 3D 细胞结构：柔和的剖面细胞，里面是细胞核、线粒体和绿色叶绿体。 */
 function cell() {
   return `
@@ -307,13 +331,17 @@ function soon() {
     <circle cx="60" cy="91" r="6.5" fill="url(#mark)"/>`
 }
 
-const icons = { copybook, maths, clock, pizza, solar, cube, units, body, logic, pinyin, cell, soon }
+const icons = { copybook, maths, clock, pizza, solar, cube, units, body, logic, pinyin, cell, phonics, soon }
+// 传工具 key 时只更新对应的图标，例如 node scripts/render-tool-icons.mjs phonics。
+const key = process.argv[2]
+const selected = Object.entries(icons).filter(([name]) => !key || name === key)
+if (!selected.length) throw new Error(`Unknown tool icon: ${key}`)
 
 await mkdir(outDir, { recursive: true })
 const font = await openFontOptions()
-for (const [name, draw] of Object.entries(icons)) {
+for (const [name, draw] of selected) {
   const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">${draw()}</svg>`
   const png = new Resvg(markup, { fitTo: { mode: 'width', value: SIZE }, font }).render().asPng()
   await writeFile(path.join(outDir, `${name}.png`), png)
 }
-console.log(`rendered ${Object.keys(icons).length} tool icons`)
+console.log(`rendered ${selected.length} tool icons`)

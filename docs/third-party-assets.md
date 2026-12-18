@@ -16,6 +16,8 @@
 | HuBMAP 人体参考图谱 3D 器官（男性肺 v1.4） | 「3D 人体器官」写实人体的肺（BodyParts3D 没有完整的肺表面） | [HuBMAP HRA](https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.4/) | CC BY 4.0，可商用 | 同上署名并注明修改（减面、按支气管树对齐到 BodyParts3D） |
 | Cell Atelier 3D 细胞模型（`cloud-storage/cell/animal-v1.bin`、`plant-v1.bin`、`bacteria-v1.bin`、`neuron-v1.bin`） | 「3D 细胞结构」动物细胞、植物细胞、蓝细菌、神经元，放云存储 | [Irissunsun/cell-atelier](https://github.com/Irissunsun/cell-atelier) | MIT License，可商用、可修改 | 经 `scripts/build-cell-models.mjs` 焊接顶点、meshoptimizer 减面并量化为 UCM1 二进制格式；页面底部和文件头 `credits` 均已标注来源与 MIT 许可 |
 | meshoptimizer | 生成写实人体时减面（只在构建脚本里用） | npm | MIT | 不随包发布 |
+| Open Letter Sounds（Purple Computer） | 自然拼读闯关，26 个美式基础字母音 | [固定版本 en-us/marin](https://github.com/purplecomputerorg/openlettersounds/tree/4f3263be3a961587d175f73b19553e3c07a016e5/sounds/en-us/marin) | [音频 CC0 1.0](https://github.com/purplecomputerorg/openlettersounds/blob/4f3263be3a961587d175f73b19553e3c07a016e5/sounds/LICENSE) | 来源为合成音；校验 `reviewed` 和 IPA，转单声道 MP3。没有使用该项目的参考录音。 |
+| Kokoro-82M v1.0（hexgrad） | 自然拼读的组合音、整词、地标与英文对话 | [模型卡](https://huggingface.co/hexgrad/Kokoro-82M)、[ONNX 量化版](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX)、npm `kokoro-js@1.2.1` | Apache-2.0 | 仅构建时在本机使用 `af_heart` 美音合成。组合音指定音素，整句独立合成，调峰值、裁尾静音后转 MP3。小程序只分发示范音，不分发模型、推理工具或第三方课程。 |
 | three.js r162 | 「3D 太阳系」「3D 几何体」「3D 人体器官」3D 渲染 | npm `three` | MIT | 打包后的 `subsolar/vendor/three.js` 保留了文件头的版权声明，不要删 |
 | dayjs、vue、pinia、uni-app | 运行时 | npm | MIT / Apache-2.0 | — |
 
@@ -24,6 +26,7 @@
 这些没有第三方版权，但要保证以后改动时不混进别人的东西：
 
 - `src/static/icons/`：`scripts/render-icons.mjs` 里手写的 SVG 路径。
+- 「自然拼读闯关」的小镇、邮差、兔子和 48 枚物品邮票是 `src/subphonics/town.ts`、`sprites.ts` 手写的像素画，词表、规则说明和对话为项目原创，工具箱图标与分享图用项目脚本自绘。声音来源见上表，由 `scripts/build-phonics-audio.mjs` 生成 `cloud-storage/phonics/town-v1.bin`。
 - `src/static/tools/`、`cloud-storage/share/`、`src/static/share-cover.jpg`：`render-tool-icons.mjs`、`render-share-covers.mjs`、`render-share-cover.mjs` 生成，文字用思源黑体。
 - `src/static/logo-u.svg`、`src/static/brand/yimu-logo.svg`：本项目品牌标识，源文件在 `docs/prd/UI/`。
 - 「3D 太阳系」的星球表面：`src/subsolar/textures.ts` 用着色器现场生成，没有贴图文件；天体讲解文字为本项目原创，数字取自公开天文常数。

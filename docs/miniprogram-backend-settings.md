@@ -122,6 +122,12 @@
 
 「拼音听写」的读音是 `cloud-storage/pinyin/pinyin-v4.bin`（主录音公有领域，缺的音节用 Chen Wang 的 CC BY-SA 录音补上，`node scripts/build-pinyin-audio.mjs` 打包）。同样在**测试和正式两个环境**里各新建 `pinyin` 文件夹上传，文件夹名和文件名不要改。如果云上还是 `pinyin-v1.bin`、`pinyin-v2.bin` 或 `pinyin-v3.bin`，要再传这个 v4，否则手机还会放以前的声音。打开工具或点播放时下载一次，页面上有进度条；下完存到用户目录，之后直接读。没上传或下载失败时探索、测验、打印都能用，只是没有声音，点播放会提示重试。改了声音要换文件名（`pinyin-v5.bin`，同时改 `src/subpinyin/voice.ts` 里的 `FILE`）。
 
+**云存储文件（自然拼读闯关）**
+
+把 `apps/miniprogram/cloud-storage/phonics/town-v1.bin` 和 `cloud-storage/share/phonics.jpg` 分别上传到测试和正式环境的 `phonics/town-v1.bin`、`share/phonics.jpg`。使用现有云存储读取权限，无需新云函数、录音授权、语音插件或在线 TTS。第一次打开工具时下载语音并按环境缓存；下载失败会提示重试，点问号可看拼写。进度只保存在当前设备。
+
+语音包已生成。仅在改词表或声音时才需重建：在 `apps/miniprogram/` 用 Node 22.14+ 和 ffmpeg，依次运行 `npm install --prefix .cache/phonics kokoro-js@1.2.1`、`node --experimental-strip-types scripts/build-phonics-audio.mjs`。第一次需下载开源字母音和模型，缓存不入库。更新语音包要同步递增脚本和 `src/subphonics/voice.ts` 中的文件名与缓存版本，保留旧文件供旧版读取。发布前用真机试听组合音、例词、整句及切后台后的重播，检查低音量和静音开关。
+
 **云存储文件（工具分享图）**
 
 工具页右上角转发的 5:4 卡片图是 `cloud-storage/share/*.jpg`（11 张约 370K，`node scripts/render-share-covers.mjs` 生成），放云存储是为了不占主包体积（代码质量扫描要求主包小于 1.5M）。同样在**测试和正式两个环境**里各新建 `share` 文件夹上传，文件名不要改。没上传或没配置云存储时，转发卡片退回主包里的通用推广图 `static/share-cover.jpg`，功能不受影响。
@@ -174,7 +180,7 @@
 - [ ] 数据库集合权限是「所有用户不可读写」
 - [ ] 订阅消息模板已选用，字段和 `remind.config.json` 一致
 - [ ] 隐私指引已勾选「用户信息」「剪切板」「相册（仅写入）」，且审核通过
-- [ ] 两个云环境的存储里都有 `fonts/copybook-kai.ttf` 和 `pinyin/pinyin-v4.bin`，`.env` 已填 `VITE_CLOUD_STORAGE_DEV`、`VITE_CLOUD_STORAGE_PROD`
+- [ ] 两个云环境的存储里都有 `fonts/copybook-kai.ttf`、`pinyin/pinyin-v4.bin`、`phonics/town-v1.bin` 和 `share/phonics.jpg`，`.env` 已填 `VITE_CLOUD_STORAGE_DEV`、`VITE_CLOUD_STORAGE_PROD`
 - [ ] 基础库最低版本 ≥ 2.32.3
 - [ ] 服务类目是不需要资质的工具类
 - [ ] 真机试过：登录选头像昵称、复制邀请码、设置提醒、生成字帖是楷体、保存练习图片、保存 PDF、3D 太阳系能拖动旋转、双指缩放、点星球能看到文字讲解；3D 几何体能拖动旋转、点棱和顶点会计数、每种几何体都能拖滑块展开、离开「打印题目」回来画面还在、打印题目能保存

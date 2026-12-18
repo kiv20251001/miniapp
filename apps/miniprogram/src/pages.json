@@ -40,6 +40,12 @@
       ]
     },
     {
+      "root": "subphonics",
+      "pages": [
+        { "path": "index", "style": { "navigationBarTitleText": "自然拼读闯关" } }
+      ]
+    },
+    {
       "root": "subsolar",
       "pages": [
         {

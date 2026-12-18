@@ -76,4 +76,10 @@ export const TOOLS: ToolEntry[] = [
     image: '/static/tools/cell.png',
     url: '/subsolar/cell/index',
   },
+  {
+    key: 'phonics',
+    name: '自然拼读闯关',
+    image: '/static/tools/phonics.png',
+    url: '/subphonics/index',
+  },
 ]

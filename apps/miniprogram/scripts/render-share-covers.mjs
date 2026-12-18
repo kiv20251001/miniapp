@@ -457,6 +457,46 @@ function pinyinArt() {
     </g>`)
 }
 
+/** 像素小镇：复用工具图标里的小邮差，旁边的小猫对应下方的拼读卡片。 */
+async function phonicsArt() {
+  const tiles = ['c', 'a', 't'].map((letter, i) => `
+    <g transform="translate(${6 + 14 * i} 53)">
+      <path fill="#96532f" d="M1 0h8v1h1v9H9v1H1v-1H0V1h1z"/>
+      <path fill="#ffda74" d="M1 1h8v8H1z"/>
+      <path fill="#fff9dc" d="M1 1h8v7H1z"/>
+      <text x="5" y="7.1" font-family="${SANS}" font-size="8" font-weight="700" text-anchor="middle" fill="#753a26">${letter}</text>
+    </g>`).join('')
+  return card(`
+    <defs><clipPath id="town"><rect x="8" y="8" width="200" height="268" rx="17"/></clipPath></defs>
+    <g clip-path="url(#town)">
+      <g transform="translate(8 8) scale(4)">
+        <path fill="#bde9f8" d="M0 0h50v67H0z"/>
+        <path fill="#ffcd49" d="M7 3h6v1h2v2h1v5h-1v2h-2v1H7v-1H5v-2H4V6h1V4h2z"/>
+        <path fill="#fffdf0" d="M0 12h5v-2h6v2h3v2h2v2H0zM19 7h3V5h3V3h6v2h3v2h3v2H19z"/>
+        <path fill="#8fcf62" d="M0 23h15v-3h5v-2h7v2h6v3h17v44H0z"/>
+        <path fill="#b4e968" d="M0 34h50v33H0z"/>
+        <path fill="#ffe09a" d="M32 32h7v3h-2v4h-3v4h-4v4h5v3h7v3h8v14H0V55h4v-3h6v-4h7v-4h5v-4h4v-4h6z"/>
+        <path fill="#8a4a2f" d="M6 21h4v13H6z"/>
+        <path fill="#46924e" d="M0 23h2v-4h3v-2h6v2h3v3h2v6h-3v2H2v-2H0z"/>
+        <path fill="#70c64c" d="M0 23h2v-4h3v-2h6v2h2v5h-3v2H0z"/>
+        <path fill="#e45832" d="M4 22h2v2H4zM9 19h2v2H9z"/>
+        <path fill="#9a5437" d="M25 21h21v12H25zM40 10h4v9h-4z"/>
+        <path fill="#fff2c4" d="M26 22h19v10H26z"/>
+        <path fill="#a14c2c" d="M22 21h2v-2h2v-2h2v-2h2v-2h2v-2h7v2h2v2h2v2h2v2h2v2h2v2H22z"/>
+        <path fill="#f16d41" d="M25 21h2v-2h2v-2h2v-2h2v-2h5v2h2v2h2v2h2v2h2v1H25z"/>
+        <path fill="#9a5437" d="M33 33v-7h1v-1h3v1h1v7zM40 25h4v4h-4zM27 25h4v4h-4z"/>
+        <path fill="#ffce4b" d="M36 29h1v1h-1zM41 26h2v2h-2zM28 26h2v2h-2z"/>
+        <path fill="#719f44" d="M5 48h23v2H5zM32 48h15v2H32z"/>
+        <image href="${await dataUri('static/tools/phonics.png')}" x="1" y="21" width="30" height="30"/>
+        <path fill="#713b29" d="M32 35h2v1h1v1h4v-1h1v-1h2v9h-1v2h3v-4h3v5h-1v2H32v-4h1v-1h-1z"/>
+        <path fill="#ffb844" d="M33 37h1v1h6v-1h1v6h-1v4h5v-4h1v4h-1v1H33v-2h1v-3h-1z"/>
+        <path fill="#fff0cc" d="M35 42h4v2h-1v3h1v1h-4z"/>
+        <path fill="#713b29" d="M34 40h1v2h-1zM39 40h1v2h-1zM36 42h2v1h-2z"/>
+        ${tiles}
+      </g>
+    </g>`)
+}
+
 async function toolboxArt() {
   const tiles = [
     ['static/tools/copybook.png', '字帖生成'],
@@ -613,6 +653,13 @@ const covers = [
     art: pinyinArt(),
   },
   {
+    file: 'share/phonics.jpg',
+    accent: '#70c64c', accent2: '#ffbd3e',
+    title: '自然拼读闯关', sub: '跟小邮差去像素小镇找物品',
+    tags: [['拼读', ...GREEN], ['听写', '#986214', '#fff0bf'], ['组句开门', '#a14c2c', '#ffe9dc']],
+    art: await phonicsArt(),
+  },
+  {
     file: 'share/cell.jpg',
     accent: '#9865a9', accent2: '#3eb170',
     title: '3D 细胞结构', sub: '细胞 · 病毒 · DNA 与 RNA',
@@ -621,8 +668,12 @@ const covers = [
   },
 ]
 
+// 传工具 key 时只更新对应的分享图，例如 node scripts/render-share-covers.mjs phonics。
+const key = process.argv[2]
+const selected = covers.filter(({ file }) => !key || file === `share/${key}.jpg`)
+if (!selected.length) throw new Error(`Unknown share cover: ${key}`)
 const font = await openFontOptions()
-for (const { file, ...cover } of covers) {
+for (const { file, ...cover } of selected) {
   const markup = frame(cover)
   const png = new Resvg(markup, { fitTo: { mode: 'width', value: W * SCALE }, font }).render().asPng()
   const out = path.join(root, '../cloud-storage', file)
@@ -630,4 +681,4 @@ for (const { file, ...cover } of covers) {
   const image = await Jimp.read(png)
   await writeFile(out, await image.quality(80).getBufferAsync(Jimp.MIME_JPEG))
 }
-console.log(`rendered ${covers.length} share covers`)
+console.log(`rendered ${selected.length} share covers`)
