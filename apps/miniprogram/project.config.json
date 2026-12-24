@@ -41,6 +41,10 @@
       {
         "value": ".map",
         "type": "suffix"
+      },
+      {
+        "value": ".DS_Store",
+        "type": "suffix"
       }
     ],
     "include": []

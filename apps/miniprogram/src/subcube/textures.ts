@@ -1,6 +1,6 @@
 /** 展开图每个面上的字母、星号：离屏 2D 画布画好，读出像素做成纹理。 */
-import { DataTexture, LinearFilter, RGBAFormat } from 'three'
-import { offscreen } from '../labels'
+import { DataTexture, LinearFilter, RGBAFormat } from './vendor/three.js'
+import { offscreen } from './sprite-labels'
 
 const SIZE = 128
 

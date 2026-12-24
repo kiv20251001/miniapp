@@ -9,7 +9,8 @@ import { OPEN_SANS, openFontOptions } from './open-fonts.mjs'
 
 const require = createRequire(import.meta.url)
 const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/static/tools')
-const SIZE = 180
+// 工具箱图标显示 64px，128 已是 2 倍图，再大只会占主包体积。
+const SIZE = 128
 
 function glyph(char) {
   return require(`hanzi-writer-data/${char}.json`).strokes

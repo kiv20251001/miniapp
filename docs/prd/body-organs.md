@@ -139,10 +139,10 @@
 
 ## 8. 代码位置
 
-放在 `src/subsolar/body/`，和 `cube/` 并列，共用 `subsolar/vendor/three.js`：
+放在独立分包 `src/subbody/`，自带一份 `vendor/three.js`（分包之间不能互相引用）：
 
 ```
-src/subsolar/body/
+src/subbody/
   index.vue       页面：两个标签（身体探索 / 工作演示）、介绍卡片、器官名单、引导
   anatomy.ts      部位清单（id、层、系统、颜色、展开方向）、身体坐标、消化道 / 气道 / 血液路线
   model.ts        BodyModel 接口：场景只认它，不关心模型怎么来的
@@ -152,7 +152,7 @@ src/subsolar/body/
   lessons.ts      讲解文字、演示文案、引导步骤（中英文）
 ```
 
-`pages.json` 在 `subsolar` 分包里注册了 `body/index`，工具箱 `tools.ts` 有入口，分享标题是 `body` / `bodyDemo`。
+`pages.json` 在 `subbody` 分包里注册了 `index`，工具箱 `tools.ts` 有入口，分享标题是 `body` / `bodyDemo`。
 
 ## 8.1 写实人体模型（已做）
 

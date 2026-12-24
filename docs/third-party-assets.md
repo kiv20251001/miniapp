@@ -18,7 +18,7 @@
 | meshoptimizer | 生成写实人体时减面（只在构建脚本里用） | npm | MIT | 不随包发布 |
 | Open Letter Sounds（Purple Computer） | 自然拼读闯关，26 个美式基础字母音 | [固定版本 en-us/marin](https://github.com/purplecomputerorg/openlettersounds/tree/4f3263be3a961587d175f73b19553e3c07a016e5/sounds/en-us/marin) | [音频 CC0 1.0](https://github.com/purplecomputerorg/openlettersounds/blob/4f3263be3a961587d175f73b19553e3c07a016e5/sounds/LICENSE) | 来源为合成音；校验 `reviewed` 和 IPA，转单声道 MP3。没有使用该项目的参考录音。 |
 | Kokoro-82M v1.0（hexgrad） | 自然拼读的组合音、整词、地标与英文对话 | [模型卡](https://huggingface.co/hexgrad/Kokoro-82M)、[ONNX 量化版](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX)、npm `kokoro-js@1.2.1` | Apache-2.0 | 仅构建时在本机使用 `af_heart` 美音合成。组合音指定音素，整句独立合成，调峰值、裁尾静音后转 MP3。小程序只分发示范音，不分发模型、推理工具或第三方课程。 |
-| three.js r162 | 「3D 太阳系」「3D 几何体」「3D 人体器官」3D 渲染 | npm `three` | MIT | 打包后的 `subsolar/vendor/three.js` 保留了文件头的版权声明，不要删 |
+| three.js r162 | 「3D 太阳系」「3D 几何体」「3D 人体器官」「3D 细胞结构」3D 渲染 | npm `three` | MIT | 各 3D 分包的 `vendor/three.js` 保留了文件头的版权声明，不要删 |
 | dayjs、vue、pinia、uni-app | 运行时 | npm | MIT / Apache-2.0 | — |
 
 ## 项目自己画或自己写的
@@ -26,14 +26,15 @@
 这些没有第三方版权，但要保证以后改动时不混进别人的东西：
 
 - `src/static/icons/`：`scripts/render-icons.mjs` 里手写的 SVG 路径。
-- 「自然拼读闯关」的小镇、邮差、兔子和 48 枚物品邮票是 `src/subphonics/town.ts`、`sprites.ts` 手写的像素画，词表、规则说明和对话为项目原创，工具箱图标与分享图用项目脚本自绘。声音来源见上表，由 `scripts/build-phonics-audio.mjs` 生成 `cloud-storage/phonics/town-v1.bin`。
+- 自然拼读的开放小镇冒险：`src/subphonics/town.ts`、`map.ts`、`trail.ts`、`sprites.ts` 中的探索标记、主题招牌、伙伴、围栏、灯、小屋、风车和领奖台等为项目原创像素画，代码实时绘制。按人教版 PEP（三年级起点）公开目录中的单元主题编排，任务、情境和台词自编，不使用教材插图、原文或配套录音。
+- 「自然拼读闯关」的小镇、邮差、兔子和 48 枚物品邮票是 `src/subphonics/town.ts`、`sprites.ts` 手写的像素画，词表、规则说明和对话为项目原创，工具箱图标与分享图用项目脚本自绘。语音示范来源见上表，由 `scripts/build-phonics-audio.mjs` 生成 `cloud-storage/phonics/town-v1.bin`。跳跃、挥开、冲刺、吹哨、捡道具、开宝箱、种菜收成等短音效由 `src/subphonics/tune.ts` 用代码现场合成，没有循环背景音，也没有现成曲库或音频文件。
 - `src/static/tools/`、`cloud-storage/share/`、`src/static/share-cover.jpg`：`render-tool-icons.mjs`、`render-share-covers.mjs`、`render-share-cover.mjs` 生成，文字用思源黑体。
 - `src/static/logo-u.svg`、`src/static/brand/yimu-logo.svg`：本项目品牌标识，源文件在 `docs/prd/UI/`。
 - 「3D 太阳系」的星球表面：`src/subsolar/textures.ts` 用着色器现场生成，没有贴图文件；天体讲解文字为本项目原创，数字取自公开天文常数。
-- 「3D 几何体」：几何体的顶点由代码算出（`src/subsolar/cube/solids.ts`），面上的字和颜色由 `src/subsolar/cube/textures.ts` 在画布上现场画，没有贴图文件；知识点和题目为本项目原创，参考网站只借鉴了交互方式。
+- 「3D 几何体」：几何体的顶点由代码算出（`src/subcube/solids.ts`），面上的字和颜色由 `src/subcube/textures.ts` 在画布上现场画，没有贴图文件；知识点和题目为本项目原创，参考网站只借鉴了交互方式。
 - 「单位换算」：天平、砝码、尺子、量杯、物品小图标都是 `src/subpages/units/art.ts` 里手写的 SVG（运行时转成 data URI，没有图片文件），天平和刻度用 view + CSS 画；工具箱图标 `static/tools/units.png` 和分享图 `cloud-storage/share/units.jpg` 由 `scripts/render-tool-icons.mjs`、`scripts/render-share-covers.mjs` 生成；物品重量、长度等常识数据和题目为本项目原创。
-- 「3D 人体器官」：写实人体用上表的 BodyParts3D 和 HuBMAP 肺；下载不到时退回的简化人体由 `src/subsolar/body/procedural.ts` 用代码生成（球体变形、管道、车削体），器官位置和形状按常识自己摆，没有描摹任何图谱或参考网站的模型。食物旅行、呼吸、血液循环的路线由 `scripts/build-body-model.mjs` 从网格算出。讲解文字、演示文案为本项目原创；工具箱图标 `static/tools/body.png` 和分享图 `cloud-storage/share/body.jpg` 由 `scripts/render-tool-icons.mjs`、`scripts/render-share-covers.mjs` 生成。
-- 「3D 细胞结构」：动物细胞、植物细胞、蓝细菌、神经元模型来自上表 MIT 开源的 Cell Atelier；T4 噬菌体、冠状病毒、DNA 双螺旋、RNA 单链模型由 `scripts/build-cell-models.mjs` 用几何算法程序化生成并打包为 `cloud-storage/cell/*.bin`；离线或下载失败时由 `src/subsolar/cell/procedural.ts` 代码生成兜底模型。初高中生物学知识点讲解与对照表为本项目原创；工具箱图标 `static/tools/cell.png` 和分享图 `cloud-storage/share/cell.jpg` 由 `scripts/render-tool-icons.mjs`、`scripts/render-share-covers.mjs` 生成。
+- 「3D 人体器官」：写实人体用上表的 BodyParts3D 和 HuBMAP 肺；下载不到时退回的简化人体由 `src/subbody/procedural.ts` 用代码生成（球体变形、管道、车削体），器官位置和形状按常识自己摆，没有描摹任何图谱或参考网站的模型。食物旅行、呼吸、血液循环的路线由 `scripts/build-body-model.mjs` 从网格算出。讲解文字、演示文案为本项目原创；工具箱图标 `static/tools/body.png` 和分享图 `cloud-storage/share/body.jpg` 由 `scripts/render-tool-icons.mjs`、`scripts/render-share-covers.mjs` 生成。
+- 「3D 细胞结构」：动物细胞、植物细胞、蓝细菌、神经元模型来自上表 MIT 开源的 Cell Atelier；T4 噬菌体、冠状病毒、DNA 双螺旋、RNA 单链模型由 `scripts/build-cell-models.mjs` 用几何算法程序化生成并打包为 `cloud-storage/cell/*.bin`；离线或下载失败时由 `src/subcell/procedural.ts` 代码生成兜底模型。初高中生物学知识点讲解与对照表为本项目原创；工具箱图标 `static/tools/cell.png` 和分享图 `cloud-storage/share/cell.jpg` 由 `scripts/render-tool-icons.mjs`、`scripts/render-share-covers.mjs` 生成。
 - 「逻辑思维」：青蛙、河岸、船、人物、灯、水管、鸡、兔、天平、箱子、方块、连线、跳子、火柴、拼板、桥、滚珠、摩天楼、马步、皇后、破译、点灯、骨牌、齿轮、围栏、扫雷、密码盘，都是页面画布里用代码画的，没有图片素材，局面和线索为本项目原创。工具箱图标 `static/tools/logic.png` 和分享图 `cloud-storage/share/logic.jpg` 由 `scripts/render-tool-icons.mjs`、`scripts/render-share-covers.mjs` 生成。
 - 「拼音听写」：嘴形、前后鼻音、声调曲线是 `src/subpinyin/art.ts` 里手写的 SVG，b d p q、声调小球、田字格和四线格用 view + CSS 画，打印题用画布现场画；儿歌口诀、拼写规则说明、题目和示例词为本项目原创，按小学拼音教学的公共知识点整理，没有照抄教材原文。工具箱图标 `static/tools/pinyin.png` 和分享图 `cloud-storage/share/pinyin.jpg` 由 `scripts/render-tool-icons.mjs`、`scripts/render-share-covers.mjs` 生成。
 - 页面文字：小程序运行时用手机系统字体显示，不随包带字体文件。

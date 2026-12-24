@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../pack-i18n'
 import { onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { t } from '@/i18n'
 import { TOOL_SHARE_TITLES, toolMoments, toolShare, useSearchTitle } from '@/utils/share'

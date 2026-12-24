@@ -35,9 +35,9 @@ import {
   WebGLRenderer,
   type Material,
   type Object3D,
-} from 'three'
-import type { CanvasNode, TouchPoint } from '../scene'
-import { createLabel, disposeLabel, fitLabel, type Label } from '../labels'
+} from './vendor/three.js'
+import type { CanvasNode, TouchPoint } from './canvas'
+import { createLabel, disposeLabel, fitLabel, type Label } from './labels'
 import {
   DEFAULT_ROUTES,
   FOOD_SECONDS,

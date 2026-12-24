@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../pack-i18n'
 import { computed, reactive, ref, watch } from 'vue'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { appShare, momentsShare } from '@/utils/share'

@@ -4,4 +4,7 @@ dist/
 apps/miniprogram/fonts/*
 !apps/miniprogram/fonts/copybook-kai.woff
 apps/miniprogram/src/subsolar/vendor/
+apps/miniprogram/src/subcube/vendor/
+apps/miniprogram/src/subbody/vendor/
+apps/miniprogram/src/subcell/vendor/
 apps/miniprogram/.cache/

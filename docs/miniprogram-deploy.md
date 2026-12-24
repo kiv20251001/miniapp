@@ -94,7 +94,9 @@ WX_APPID=wxappid                       # 小程序后台 → 开发管理 → �
 ## 5. 包体积做了什么
 
 - 首页 tab（今日、日历、课程、统计）和登录页在主包。日历、课程、统计三个视图按需注入，第一次切到对应 tab 才渲染。账单、课程编辑、课程账单、记账、家庭成员在分包 `subpages/`，点进去时才下载，不和首屏抢网络。
-- 孩子头像雪碧图从 1.4MB 的 PNG 压成 47KB 的 JPG（`src/static/user_icon.jpg`）。
+- 孩子头像雪碧图从 1.4MB 的 PNG 压成 JPG，再缩到 256×170（`src/static/user_icon.jpg`，约 13KB）。头像按百分比裁切，缩小不影响显示。
+- 工具箱图标按显示尺寸的 2 倍图生成（128px），脚本是 `scripts/render-tool-icons.mjs`。
+- 英文词典拆开：首页和登录留在主包 `src/i18n/en.ts`，只被一个分包用到的句子放到该分包的 `en.ts`，打开页面时再并进来。
 - 云函数不再复制进 `dist`，它只从 `apps/miniprogram/cloudfunctions/` 上传。
 - 开启了按需注入组件（`lazyCodeLoading`），以及 JS / WXSS / WXML 压缩和上传时过滤无用文件。
 - 关闭了 uni 统计，不再打包统计代码，也不会请求 dcloud 的统计域名。
@@ -105,7 +107,7 @@ WX_APPID=wxappid                       # 小程序后台 → 开发管理 → �
 
 新增图片时，先压缩再放进 `src/static/`。单张超过 200KB 的图，建议放到云存储，用链接加载。
 
-当前体积：主包约 437KB，分包约 68KB，合计约 505KB。
+当前体积（`build:mp` 的 `report-size`）：主包约 535KB，分包 subpages 约 964KB、subpinyin 约 447KB、subphonics 约 318KB、subsolar 约 551KB、subcube 约 603KB、subbody 约 577KB、subcell 约 582KB。代码质量扫描看的是编译后体积，每个包都要小于 1.5MB；3D 工具拆开后，单个分包大约 1.1MB。
 
 ## 6. 上传云函数（每个环境各一次）
 

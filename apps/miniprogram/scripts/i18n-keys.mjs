@@ -8,9 +8,9 @@ import { build } from 'esbuild'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const src = join(root, 'src')
 const CJK = /[\u3400-\u9fff]/
-const SKIP = [/^i18n\//, /^domain\/remind\.ts$/, /^env\.d\.ts$/, /\.spec\.ts$/, /^subpages\/copybook\/(readings|strokes|font|grades)\.ts$/, /^print\/labels\.ts$/, /^subpages\/maths\/labels\.ts$/, /^subpages\/(clock|pizza)\/labels\.ts$/, /^subpages\/pizza\/fraction\.ts$/, /^subsolar\/(bodies|lessons|earth-mask)\.ts$/, /^subsolar\/cube\/(lessons|labels)\.ts$/, /^subsolar\/body\/(anatomy|lessons|realistic)\.ts$/, /^subsolar\/cell\/(lessons|models)\.ts$/, /^subpages\/units\/(units|lessons|labels)\.ts$/, /^subpages\/logic\/lessons\.ts$/, /^subpinyin\/(lessons|quiz|words|syllables|labels|convert|readings|grade-words|grades)\.ts$/]
+const SKIP = [/^i18n\//, /(?:^|\/)en\.ts$/, /^domain\/remind\.ts$/, /^env\.d\.ts$/, /\.spec\.ts$/, /^subpages\/copybook\/(readings|strokes|font|grades)\.ts$/, /^print\/labels\.ts$/, /^subpages\/maths\/labels\.ts$/, /^subpages\/(clock|pizza)\/labels\.ts$/, /^subpages\/pizza\/fraction\.ts$/, /^subsolar\/(bodies|lessons|earth-mask)\.ts$/, /^subcube\/(lessons|labels)\.ts$/, /^subbody\/(anatomy|lessons|realistic)\.ts$/, /^subcell\/(lessons|models)\.ts$/, /^subpages\/units\/(units|lessons|labels)\.ts$/, /^subpages\/logic\/lessons\.ts$/, /^subpinyin\/(lessons|quiz|words|syllables|labels|convert|readings|grade-words|grades)\.ts$/]
 // 双语教材同时提供英文原句、中文释义和英文讲解，不进入主包翻译表。
-SKIP.push(/^subphonics\/lessons\.ts$/)
+SKIP.push(/^subphonics\/(lessons|play|talks)\.ts$/)
 /** 云端和共享规则返回给页面的文案也要能翻。 */
 const SHARED = [
   join(root, '../../server/src/domain'),
@@ -48,16 +48,24 @@ function literals(code) {
   return found
 }
 
-async function loadTranslate() {
+async function loadModule(file) {
   const result = await build({
-    entryPoints: [join(src, 'i18n/en.ts')],
+    entryPoints: [file],
     bundle: true,
     write: false,
     format: 'esm',
     platform: 'node',
   })
   const url = `data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`
-  const { EN, EN_PATTERNS } = await import(url)
+  return import(url)
+}
+
+async function loadTranslate() {
+  const { EN: MAIN, EN_PATTERNS } = await loadModule(join(src, 'i18n/en.ts'))
+  const EN = { ...MAIN }
+  for (const pack of ['subpages', 'subpinyin', 'subphonics', 'subsolar', 'subcube', 'subbody', 'subcell']) {
+    Object.assign(EN, (await loadModule(join(src, pack, 'en.ts'))).PACK_EN)
+  }
   const translate = (text) => {
     if (!CJK.test(text)) return text
     if (EN[text] !== undefined) return EN[text]

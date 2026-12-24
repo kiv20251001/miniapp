@@ -15,7 +15,7 @@ import {
   MeshPhongMaterial,
   Vector3,
   type Material,
-} from 'three'
+} from './vendor/three.js'
 import { cloudFile } from '@/config'
 import { PARTS, type BodyRoutes, type PartId, type Vec3 } from './anatomy'
 import { disposeTree, type BodyModel, type BodyPart } from './model'

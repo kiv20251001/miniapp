@@ -2,7 +2,7 @@
  * 3D 场景里的天体名字。用离屏 2D 画布按设备系统字体画字，读出像素做成纹理，
  * 不随包带任何字体文件。
  */
-import { DataTexture, LinearFilter, RGBAFormat, Sprite, SpriteMaterial } from 'three'
+import { DataTexture, LinearFilter, RGBAFormat, Sprite, SpriteMaterial } from './vendor/three.js'
 
 const SCALE = 2
 const FONT_PX = 13

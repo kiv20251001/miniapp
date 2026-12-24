@@ -3,11 +3,11 @@
  * 棱柱、棱锥和正多面体作为拓展，只讲面、棱、顶点和面的形状。
  * 中英文写在一起，页面按语言取，不走 i18n 词表。
  */
-import type { Text } from '../lessons'
+import type { Text } from './text'
 import type { NetFamily } from './geometry'
 import type { Solid } from './solids'
 
-export { pick, type Text } from '../lessons'
+export { pick, type Text } from './text'
 
 /** 体积、涂色、小测验只用正方体和长方体 */
 export type Shape = 'cube' | 'cuboid'

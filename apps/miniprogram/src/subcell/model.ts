@@ -2,7 +2,7 @@
  * 「3D 细胞结构」的模型抽象接口。
  * 场景只认 CellModel，不关心网格是云存储 UCM1 二进制模型（models.ts）还是兜底程序化模型（procedural.ts）。
  */
-import { Mesh, Vector3, type BufferGeometry, type Material, type Object3D } from 'three'
+import { Mesh, Vector3, type BufferGeometry, type Material, type Object3D } from './vendor/three.js'
 import type { SpecimenId } from './specimens'
 
 export type CellPart = {

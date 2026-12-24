@@ -19,7 +19,7 @@ import {
   Vector3,
   type Material,
   type Object3D,
-} from 'three'
+} from './vendor/three.js'
 import {
   ANCHORS,
   APPENDIX,

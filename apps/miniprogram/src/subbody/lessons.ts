@@ -5,8 +5,8 @@
  */
 import type { FoodStage, Layer, PartId, System } from './anatomy'
 
-export { pick, type Text } from '../lessons'
-import type { Text } from '../lessons'
+export { pick, type Text } from './text'
+import type { Text } from './text'
 
 export type PartLesson = {
   name: Text

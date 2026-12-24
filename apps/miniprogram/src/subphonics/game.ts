@@ -5,8 +5,8 @@ export const gate = { x: 180, y: 48 }
 export const start = { x: 180, y: 264 }
 export const W = 360
 export const H = 308
-export const WORLD_W = 1040
-export const WORLD_H = 760
+export const WORLD_W = 1480
+export const WORLD_H = 1120
 
 // 关卡顺序不能打乱：单词仍按拼读进度走，每一站换成不同的生活差事和地图。
 const jobs = [
@@ -134,15 +134,32 @@ export const neighbors: Neighbor[] = [
 ]
 
 export function stroll(_from: Point, dest: Point) {
-  return [{
-    x: Math.min(WORLD_W - 40, Math.max(40, dest.x)),
-    y: Math.min(WORLD_H - 36, Math.max(72, dest.y)),
-  }]
+  let x = Math.min(WORLD_W - 40, Math.max(40, dest.x))
+  const y = Math.min(WORLD_H - 36, Math.max(72, dest.y))
+  if (x > 1348 && (y < 400 || y > 470)) x = 1348
+  return [{ x, y }]
 }
 
 export type Node = { id: string; word: string; x: number; y: number }
 export type Critter = { id: string; word: string; x: number; y: number }
 export type Block = { x: number; y: number; word: string }
+export const plans = [
+  { word: 'fence', materials: ['tree'] },
+  { word: 'lamp', materials: ['coin'] },
+  { word: 'hut', materials: ['tree', 'box'] },
+  { word: 'mill', materials: ['tree', 'coin'] },
+]
+export function craftBlock(bag: string[], word: string) {
+  const plan = plans.find(p => p.word === word)
+  if (!plan) return null
+  const next = [...bag]
+  for (const material of plan.materials) {
+    const i = next.indexOf(material)
+    if (i < 0) return null
+    next.splice(i, 1)
+  }
+  return [...next, word]
+}
 
 // 能砍、能挖、能劝走的东西都用课里已有的单词，点一下就有读音。
 export const nodes: Node[] = [
@@ -154,6 +171,10 @@ export const nodes: Node[] = [
   { id: 'rock2', word: 'pot', x: 250, y: 690 },
   { id: 'ore1', word: 'coin', x: 860, y: 680 },
   { id: 'ore2', word: 'star', x: 980, y: 700 },
+  { id: 'oak5', word: 'tree', x: 1120, y: 160 },
+  { id: 'oak6', word: 'tree', x: 360, y: 900 },
+  { id: 'rock3', word: 'box', x: 900, y: 1000 },
+  { id: 'ore3', word: 'coin', x: 1280, y: 620 },
 ]
 export const critters: Critter[] = [
   { id: 'fox', word: 'fox', x: 40, y: 168 },
@@ -161,18 +182,20 @@ export const critters: Critter[] = [
   { id: 'bird', word: 'bird', x: 860, y: 180 },
   { id: 'sheep', word: 'sheep', x: 560, y: 560 },
   { id: 'cow', word: 'cow', x: 760, y: 480 },
+  { id: 'chick', word: 'chick', x: 460, y: 960 },
+  { id: 'pig', word: 'pig', x: 1180, y: 980 },
 ]
 // 菜地用蔬菜、水果和植物，轮换出现，不再每次都是 jam。
 // 这些词用课里已有的音来拼，整词没有单独录音，所以不放进语音包。
 export type GardenWord = { zh: string; text: string; kind: string; kindEn: string; parts: { letters: string; sound: string }[] }
-function spell(zh: string, text: string, kind: string, kindEn: string, pattern: string): GardenWord {
+export function spell(zh: string, text: string, kind: string, kindEn: string, pattern: string): GardenWord {
   const parts = pattern.split(' ').map(part => {
     const [letters, sound = letters] = part.split(':')
     return { letters, sound }
   })
   return { zh, text, kind, kindEn, parts }
 }
-function fromLesson(text: string, kind: string, kindEn: string): GardenWord {
+export function fromLesson(text: string, kind: string, kindEn: string): GardenWord {
   const word = stops.flatMap(stop => stop.words).find(item => item.text === text)
   return { zh: word?.zh || text, text, kind, kindEn, parts: (word?.parts || []).map(part => ({ letters: part.letters, sound: part.sound })) }
 }
@@ -312,6 +335,42 @@ export const topics: Record<string, GardenWord[]> = {
     spell('篮筐', 'hoop', '运动', 'a sport', 'h oo p'),
     spell('泳池', 'pool', '运动', 'a sport', 'p oo l'),
   ],
+  beach: [
+    spell('沙子', 'sand', '海边', 'a beach word', 's a n d'),
+    spell('海浪', 'wave', '海边', 'a beach word', 'w a:ay v e:'),
+    spell('贝壳', 'shell', '海边', 'a beach word', 'sh e ll:l'),
+    fromLesson('boat', '海边', 'a beach word'),
+    fromLesson('sun', '海边', 'a beach word'),
+  ],
+  pier: [
+    fromLesson('boat', '码头', 'a pier word'),
+    fromLesson('ship', '码头', 'a pier word'),
+    spell('码头', 'dock', '码头', 'a pier word', 'd o ck:k'),
+    spell('绳子', 'rope', '码头', 'a pier word', 'r o:oh pe:'),
+    fromLesson('wheel', '码头', 'a pier word'),
+  ],
+  mill: [
+    spell('风车', 'mill', '田野', 'a mill word', 'm i ll:l'),
+    spell('风', 'wind', '田野', 'a mill word', 'w i n d'),
+    spell('玉米', 'corn', '田野', 'a mill word', 'c or n'),
+    spell('干草', 'hay', '田野', 'a mill word', 'h ay'),
+    fromLesson('wheel', '田野', 'a mill word'),
+  ],
+  barn: [
+    spell('谷仓', 'barn', '农场', 'a barn word', 'b ar n'),
+    spell('干草', 'hay', '农场', 'a barn word', 'h ay'),
+    spell('母鸡', 'hen', '农场', 'a barn word', 'h e n'),
+    fromLesson('cow', '农场', 'a barn word'),
+    fromLesson('pig', '农场', 'a barn word'),
+    fromLesson('sheep', '农场', 'a barn word'),
+  ],
+  cave: [
+    spell('山洞', 'cave', '山洞', 'a cave word', 'c a:ay v e:'),
+    spell('石头', 'rock', '山洞', 'a cave word', 'r o ck:k'),
+    spell('宝石', 'gem', '山洞', 'a cave word', 'g e m'),
+    spell('球棒', 'bat', '山洞', 'a cave word', 'b a t'),
+    fromLesson('coin', '山洞', 'a cave word'),
+  ],
 }
 export function nextTopic(id: string, last = '') {
   const list = topics[id] || garden
@@ -397,7 +456,7 @@ export function pickWord(pool: string[], tier: number, salt = 0) {
   return list[Math.abs(salt) % list.length] || pool[0]
 }
 
-export type Place = { id: string; x: number; y: number; kind: 'shop' | 'market' | 'diner' | 'zoo' | 'crossing' | 'lake' | 'school' | 'clinic' | 'park' | 'trip' | 'pitch' }
+export type Place = { id: string; x: number; y: number; kind: 'shop' | 'market' | 'diner' | 'zoo' | 'crossing' | 'lake' | 'school' | 'clinic' | 'park' | 'trip' | 'pitch' | 'beach' | 'pier' | 'mill' | 'barn' | 'cave' }
 export const places: Place[] = [
   { id: 'shop', kind: 'shop', x: 430, y: 100 },
   { id: 'market', kind: 'market', x: 760, y: 120 },
@@ -410,6 +469,11 @@ export const places: Place[] = [
   { id: 'park', kind: 'park', x: 860, y: 420 },
   { id: 'trip', kind: 'trip', x: 700, y: 640 },
   { id: 'pitch', kind: 'pitch', x: 280, y: 700 },
+  { id: 'beach', kind: 'beach', x: 1180, y: 280 },
+  { id: 'pier', kind: 'pier', x: 1320, y: 430 },
+  { id: 'mill', kind: 'mill', x: 1180, y: 900 },
+  { id: 'barn', kind: 'barn', x: 420, y: 940 },
+  { id: 'cave', kind: 'cave', x: 860, y: 980 },
 ]
 export function placeBy(id: string) {
   return places.find(place => place.id === id) || places[0]
@@ -428,12 +492,20 @@ export function critterAt(c: Critter, time: number): Point {
     y: c.y + Math.round(Math.cos(time / 900 + c.y) * 10),
   }
 }
-export function canBuild(p: Point, builds: Block[]) {
+export function canBuild(p: Point, builds: Block[], restoring = false) {
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return false
+  // 新建时给地标和采集点留出空间；旧存档的摆件仍可以收回。
+  if (!restoring && places.some(q => Math.abs(q.x - p.x) < 55 && Math.abs(q.y - p.y) < 56)) return false
+  if (!restoring && nodes.some(q => Math.abs(q.x - p.x) < 36 && Math.abs(q.y - p.y) < 36)) return false
   if (p.x < 48 || p.y < 80 || p.x > WORLD_W - 48 || p.y > WORLD_H - 48) return false
   if (p.x > 430 && p.x < 700 && p.y > 360 && p.y < 510) return false
-  const onRoad = (p.y >= 228 && p.y <= 272 && ((p.x >= 40 && p.x <= 440) || (p.x >= 700 && p.x <= 1000)))
+  if (p.x > 1360) return false
+  if (p.y > 820 && p.y < 868 && (p.x < 470 || p.x > 530)) return false
+  const onRoad = (p.y >= 228 && p.y <= 272 && ((p.x >= 40 && p.x <= 440) || (p.x >= 700 && p.x <= 1440)))
     || (p.x >= 160 && p.x <= 204)
-    || (p.y >= 612 && p.y <= 650 && p.x >= 40 && p.x <= 1000)
+    || (p.y >= 612 && p.y <= 650 && p.x >= 40 && p.x <= 1440)
+    || (p.x >= 1160 && p.x <= 1204 && p.y >= 250 && p.y <= 1080)
+    || (p.y >= 900 && p.y <= 936 && p.x >= 80 && p.x <= 1400)
   if (onRoad) return false
   if (p.x >= 210 && p.x <= 390 && p.y >= 250 && p.y <= 560) return false
   if (neighbors.some(n => Math.hypot(n.at.x - p.x, n.at.y - p.y) < 54)) return false
@@ -521,9 +593,12 @@ export type TownSave = {
   cheers: string[]
   album: Record<string, string[]>
   ranks: Record<string, number>
+  book: string
+  unit: number
+  beat: number
 }
 export function freshTown(): TownSave {
-  return { stars: 0, tier: 0, helped: [], bag: [], builds: [], gone: [], calm: [], grown: 0, house: 0, crops: [], pond: 0, pets: [], pal: freshPal(), seen: [], pantry: [], picnic: null, cheers: [], album: freshAlbum(), ranks: freshRanks() }
+  return { stars: 0, tier: 0, helped: [], bag: [], builds: [], gone: [], calm: [], grown: 0, house: 0, crops: [], pond: 0, pets: [], pal: freshPal(), seen: [], pantry: [], picnic: null, cheers: [], album: freshAlbum(), ranks: freshRanks(), book: '', unit: 0, beat: 0 }
 }
 export function restoreTown(data: unknown): TownSave {
   const blank = freshTown()
@@ -532,7 +607,7 @@ export function restoreTown(data: unknown): TownSave {
   const ids = new Set(neighbors.map(n => n.id))
   const nodeIds = new Set(nodes.map(n => n.id))
   const critterIds = new Set(critters.map(n => n.id))
-  const words = new Set([...nodes, ...critters].map(n => n.word))
+  const words = new Set([...nodes, ...critters, ...plans].map(n => n.word))
   const helped = Array.isArray(row.helped)
     ? [...new Set(row.helped.filter((id): id is string => typeof id === 'string' && ids.has(id)))]
     : []
@@ -542,7 +617,7 @@ export function restoreTown(data: unknown): TownSave {
     const block = raw as { x?: unknown; y?: unknown; word?: unknown }
     const x = Math.round(Number(block.x))
     const y = Math.round(Number(block.y))
-    if (typeof block.word !== 'string' || !words.has(block.word) || !canBuild({ x, y }, [])) return []
+    if (typeof block.word !== 'string' || !words.has(block.word) || !canBuild({ x, y }, [], true)) return []
     return [{ x, y, word: block.word }]
   }).slice(0, 24)
   const crops = (Array.isArray(row.crops) ? row.crops : []).flatMap(raw => {
@@ -567,12 +642,15 @@ export function restoreTown(data: unknown): TownSave {
     pond: Math.min(2, Math.max(0, Math.floor(Number(row.pond) || 0))),
     pets: Array.isArray(row.pets) ? row.pets.filter((w): w is string => typeof w === 'string' && animalWords.includes(w)).slice(0, 4) : [],
     pal: restorePal(row.pal),
-    seen: Array.isArray(row.seen) ? [...new Set(row.seen.filter((id): id is string => typeof id === 'string' && ['shop', 'market', 'diner', 'drive', 'fish', 'zoo', 'school', 'clinic', 'park', 'trip', 'pitch'].includes(id)))] : [],
+    seen: Array.isArray(row.seen) ? [...new Set(row.seen.filter((id): id is string => typeof id === 'string' && ['shop', 'market', 'diner', 'drive', 'fish', 'zoo', 'school', 'clinic', 'park', 'trip', 'pitch', 'beach', 'pier', 'mill', 'barn', 'cave'].includes(id)))] : [],
     pantry: Array.isArray(row.pantry) ? row.pantry.filter((w): w is string => typeof w === 'string' && (foodWords.includes(w) || cropWords.includes(w))).slice(-6) : [],
     picnic: row.picnic && typeof row.picnic === 'object' && typeof row.picnic.word === 'string' && (foodWords.includes(row.picnic.word) || cropWords.includes(row.picnic.word)) ? { word: row.picnic.word, at: Math.floor(Number(row.picnic.at) || 0) } : null,
     cheers: Array.isArray(row.cheers) ? row.cheers.filter((id): id is string => typeof id === 'string' && (id === 'town' || id === 'course' || /^go\d+$/.test(id))) : [],
     album: restoreAlbum(row.album),
     ranks: restoreRanks(row.ranks),
+    book: typeof row.book === 'string' && /^[a-z0-9]+$/.test(row.book) ? row.book : '',
+    unit: Math.max(0, Math.floor(Number(row.unit) || 0)),
+    beat: Math.min(20, Math.max(0, Math.floor(Number(row.beat) || 0))),
   }
 }
 function restoreAlbum(raw: unknown) {

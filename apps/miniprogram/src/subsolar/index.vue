@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import './pack-i18n'
 import { computed, getCurrentInstance, nextTick, ref, shallowRef, watch } from 'vue'
 import { onHide, onReady, onShareAppMessage, onShareTimeline, onShow, onUnload } from '@dcloudio/uni-app'
 import dayjs from 'dayjs'

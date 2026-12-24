@@ -38,9 +38,9 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-} from 'three'
-import type { CanvasNode, TouchPoint } from '../scene'
-import { createLabel, disposeLabel, fitLabel, type Label } from '../labels'
+} from './vendor/three.js'
+import type { CanvasNode, TouchPoint } from './canvas'
+import { createLabel, disposeLabel, fitLabel, type Label } from './sprite-labels'
 import { foldTree, outerFaces, rollFaces, type Cell, type Dir, type View } from './geometry'
 import type { MarkKind } from './lessons'
 import { polyhedron, unfoldSolid, type Polyhedron, type Solid } from './solids'

@@ -1,5 +1,5 @@
 /**
- * 新增小工具：在这里加一项，并在 pages.json 的 subpages 分包里登记页面（用到 three.js 的 3D 工具放 subsolar 分包，例如 3D 太阳系、3D 几何体、3D 人体器官）。
+ * 新增小工具：在这里加一项，并在 pages.json 登记页面。用到 three.js 的 3D 工具各自单独分包，避免编译后超过 1.5MB。
  * 图标在 scripts/render-tool-icons.mjs 里画，输出到 static/tools。
  */
 export type ToolEntry = {
@@ -44,7 +44,7 @@ export const TOOLS: ToolEntry[] = [
     key: 'cube',
     name: '3D 几何体',
     image: '/static/tools/cube.png',
-    url: '/subsolar/cube/index',
+    url: '/subcube/index',
   },
   {
     key: 'units',
@@ -56,7 +56,7 @@ export const TOOLS: ToolEntry[] = [
     key: 'body',
     name: '3D 人体器官',
     image: '/static/tools/body.png',
-    url: '/subsolar/body/index',
+    url: '/subbody/index',
   },
   {
     key: 'logic',
@@ -74,7 +74,7 @@ export const TOOLS: ToolEntry[] = [
     key: 'cell',
     name: '3D 细胞结构',
     image: '/static/tools/cell.png',
-    url: '/subsolar/cell/index',
+    url: '/subcell/index',
   },
   {
     key: 'phonics',

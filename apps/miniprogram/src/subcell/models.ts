@@ -11,7 +11,7 @@ import {
   Mesh,
   MeshPhongMaterial,
   Vector3,
-} from 'three'
+} from './vendor/three.js'
 import { cloudFile } from '@/config'
 import { SPECIMENS, type SpecimenId, type Vec3 } from './specimens'
 import { disposeTree, type CellModel, type CellPart } from './model'

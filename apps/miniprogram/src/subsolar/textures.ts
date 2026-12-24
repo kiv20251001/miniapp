@@ -15,7 +15,7 @@ import {
   WebGLRenderTarget,
   type Texture,
   type WebGLRenderer,
-} from 'three'
+} from './vendor/three.js'
 import { EARTH_MASK, EARTH_MASK_HEIGHT, EARTH_MASK_WIDTH } from './earth-mask'
 import type { SurfaceKind } from './bodies'
 

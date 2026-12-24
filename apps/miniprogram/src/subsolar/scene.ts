@@ -43,7 +43,7 @@ import {
   Vector3,
   WebGLRenderer,
   type WebGLRenderTarget,
-} from 'three'
+} from './vendor/three.js'
 import { DEG, OBLIQUITY, SYNODIC_MONTH, YEAR_DAYS, daysSinceJ2000, eclipticToScene, heliocentric, moonLongitude, mod360, sceneToEcliptic } from './astro'
 import { BODIES, BODY_MAP, type BodyKey, type SurfaceKind } from './bodies'
 import { createLabel, disposeLabel, fitLabel, type Label } from './labels'

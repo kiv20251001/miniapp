@@ -65,6 +65,24 @@
           "style": { "navigationBarTitleText": "3D 细胞结构" }
         }
       ]
+    },
+    {
+      "root": "subcube",
+      "pages": [
+        { "path": "index", "style": { "navigationBarTitleText": "3D 几何体" } }
+      ]
+    },
+    {
+      "root": "subbody",
+      "pages": [
+        { "path": "index", "style": { "navigationBarTitleText": "3D 人体器官" } }
+      ]
+    },
+    {
+      "root": "subcell",
+      "pages": [
+        { "path": "index", "style": { "navigationBarTitleText": "3D 细胞结构" } }
+      ]
     }
   ],
   "preloadRule": {

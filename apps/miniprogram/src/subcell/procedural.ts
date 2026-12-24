@@ -16,7 +16,7 @@ import {
   TubeGeometry,
   Vector3,
   type BufferGeometry,
-} from 'three'
+} from './vendor/three.js'
 import type { SpecimenId } from './specimens'
 import { disposeTree, type CellModel, type CellPart } from './model'
 

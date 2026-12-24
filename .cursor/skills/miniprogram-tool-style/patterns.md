@@ -1,6 +1,6 @@
 # 动手学工具：照抄什么
 
-结构以 `apps/miniprogram/src/subpages/units/index.vue` 为准。一种玩法、没有多模式时，用 `subpages/clock/index.vue` 更短。3D 舞台用 `subsolar/cube/index.vue`。
+结构以 `apps/miniprogram/src/subpages/units/index.vue` 为准。一种玩法、没有多模式时，用 `subpages/clock/index.vue` 更短。3D 舞台用 `subcube/index.vue`。
 
 ## 文件
 

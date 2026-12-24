@@ -12,7 +12,7 @@
  * 5. inner 是切开后才看得到的内部结构（心脏四个腔、肺里的支气管树），没有就不切开看里面。
  * 6. 网格的 userData.keep = true 表示一直显示（例如眼睛），不跟着皮肤变透明。
  */
-import { Box3, Mesh, Vector3, type BufferGeometry, type Material, type Object3D } from 'three'
+import { Box3, Mesh, Vector3, type BufferGeometry, type Material, type Object3D } from './vendor/three.js'
 import type { BodyRoutes, PartId } from './anatomy'
 
 export type BodyPiece = {

@@ -1,6 +1,8 @@
+import type { Crate, Mover, Pad, Spark, SwitchPad } from './arcade'
 import { drawItem } from './sprites'
 import { badgeAt, critters, critterAt, freshPal, gate, goal, goodsOf, hostAt, houseCap, jobOf, lookOf, menuAt, neighbors, nodes, palHome, palHungry, palMood, palStage, petSlots, placeBy, playOf, plotAt, plotCount, propOf, rankCost, rideAt, RIPE_MS, ripe, sceneOf, spots, yardHouse, yardPet, yardWater, W, H, WORLD_W, WORLD_H, type Block, type Crop, type Look, type Pal, type Point, type Visit } from './game'
 import { stops } from './lessons'
+import { BITE_MS, GROW_MS, positionOf, type Field } from './field'
 
 type Pen = CanvasRenderingContext2D
 const ink = '#51394a'
@@ -14,14 +16,14 @@ const palettes = [
   ['#92bdd1', '#6aa4bc', '#4b609b', '#745fbe', '#53447a'],
 ]
 
-function brush(c: Pen) {
+export function brush(c: Pen) {
   return (color: string, x: number, y: number, w: number, h: number) => {
     c.fillStyle = color
     c.fillRect(x, y, w, h)
   }
 }
 
-function label(c: Pen, str: string, x: number, y: number, size: number, color: string) {
+export function label(c: Pen, str: string, x: number, y: number, size: number, color: string) {
   c.fillStyle = color
   c.font = `bold ${size}px sans-serif`
   c.textAlign = 'center'
@@ -29,7 +31,7 @@ function label(c: Pen, str: string, x: number, y: number, size: number, color: s
   c.fillText(str, x, y)
 }
 
-function tree(c: Pen, x: number, y: number, colors: string[], pine: boolean) {
+export function tree(c: Pen, x: number, y: number, colors: string[], pine: boolean) {
   const b = brush(c)
   const [, mid, dark] = colors
   b(shade, x - 16, y - 3, 34, 6)
@@ -50,7 +52,7 @@ function tree(c: Pen, x: number, y: number, colors: string[], pine: boolean) {
   }
 }
 
-function building(c: Pen, x: number, colors: string[], variant: number) {
+export function building(c: Pen, x: number, colors: string[], variant: number) {
   const b = brush(c)
   const roof = colors[3]
   const tile = colors[4]
@@ -314,12 +316,33 @@ export function townWorld(c: Pen) {
   flowers(c, 2, '#b6e07a')
   b('#e7c98a', 40, 236, 400, 28)
   b('#f3d7a2', 46, 242, 388, 14)
-  b('#e7c98a', 700, 236, 300, 28)
-  b('#f3d7a2', 706, 242, 288, 14)
-  b('#e7c98a', 168, 40, 28, 680)
-  b('#f3d7a2', 174, 46, 16, 668)
-  b('#e7c98a', 40, 620, 960, 22)
-  b('#f3d7a2', 46, 626, 948, 10)
+  b('#e7c98a', 700, 236, 740, 28)
+  b('#f3d7a2', 706, 242, 728, 14)
+  b('#e7c98a', 168, 40, 28, 1040)
+  b('#f3d7a2', 174, 46, 16, 1028)
+  b('#e7c98a', 40, 620, 1400, 22)
+  b('#f3d7a2', 46, 626, 1388, 10)
+  b('#e8d39a', 1040, 80, 280, 680)
+  b('#3aa0d8', 1320, 60, 160, 700)
+  b('#8a5a32', 1288, 400, 70, 18)
+  b('#c4a06a', 1294, 396, 58, 10)
+  b('#f4f7fb', 1368, 180, 18, 70)
+  b('#e15b45', 1362, 168, 30, 14)
+  b('#c6d86a', 0, 760, WORLD_W, 360)
+  b('#3aa0d8', 80, 828, 390, 32)
+  b('#3aa0d8', 530, 828, 820, 32)
+  b('#c4a06a', 470, 820, 60, 48)
+  b('#e7c98a', 1168, 250, 28, 830)
+  b('#f3d7a2', 1174, 256, 16, 818)
+  b('#e7c98a', 80, 908, 1320, 22)
+  b('#f3d7a2', 86, 914, 1308, 10)
+  b('#6b4428', 1168, 860, 18, 70)
+  b('#f4f7fb', 1148, 848, 58, 10)
+  b('#f4f7fb', 1172, 824, 10, 58)
+  b('#8a5a32', 390, 910, 70, 46)
+  b('#c4554a', 382, 896, 86, 16)
+  b('#2d2a33', 830, 950, 70, 50)
+  b('#1b2836', 846, 968, 38, 32)
   b('#c4f8ee', 430, 360, 270, 150)
   b('#57bbd4', 440, 372, 260, 130)
   b('#8a4a2f', 470, 400, 210, 16)
@@ -365,7 +388,7 @@ export function scenery(c: Pen, level: number) {
   else village(c, level)
 }
 
-function person(c: Pen, feet: Point, hat: string, step: number, look: Look | 'player' = 'player') {
+export function person(c: Pen, feet: Point, hat: string, step: number, look: Look | 'player' = 'player') {
   const b = brush(c)
   c.save()
   c.translate(Math.round(feet.x), Math.round(feet.y))
@@ -462,6 +485,9 @@ export type Frame = {
   pets?: string[]
   pal?: Pal
   mark?: Point
+  field?: Field
+  overview?: boolean
+  constructing?: boolean
   targetId?: string
   seen?: string[]
   menu?: { x: number; y: number; words: string[] }
@@ -473,6 +499,107 @@ export type Frame = {
   album?: Record<string, string[]>
   ranks?: Record<string, number>
   leap?: { word: string; at: number } | null
+  scene?: { x: number; y: number; theme: string; words: string[]; unit: number; beat: number; host: string; pal?: string }
+  arcade?: { hazards: Mover[]; loot: Mover[]; chests: Mover[]; fx: Spark[]; swing: number; hop: number; shield: number; dash: number; magnet: number; combo: number; pads: Pad[]; crates: Crate[]; switches: SwitchPad[]; fall: Mover | null; flag: Mover | null; key: boolean; unlocked: boolean; boat: { x: number; y: number }; mill: { x: number; y: number } }
+}
+
+function drawScene(c: Pen, scene: { x: number; y: number; theme: string; words: string[]; unit: number; beat: number; host: string; pal?: string }, beat: number, sign: (x: number, y: number, text: string) => void) {
+  const b = brush(c)
+  const { x, y, theme } = scene
+  b('#c4a06a', x - 58, y + 18, 116, 36)
+  b('#e7c98a', x - 54, y + 22, 108, 28)
+  b('#ed712e', x - 46, y + 22, 92, 4)
+  b('#f0c16a', x + 46, y - 10, 10, 10)
+  b('#3aa0d8', x + 44, y, 14, 16)
+  sign(x + 52, y - 28, scene.beat <= 0 || scene.beat > scene.words.length ? '!' : scene.host)
+  if (scene.pal) sign(x - 52, y - 28, scene.pal)
+  sign(x, y - 86, `U${scene.unit}`)
+  themeArt(c, theme, x, y, beat)
+  scene.words.forEach((word, i) => {
+    const col = i % 3
+    const row = Math.floor(i / 3)
+    const lit = scene.beat === i + 1
+    const done = scene.beat > i + 1
+    b(lit ? '#ed712e' : done ? '#34c77b' : '#fff4d1', x - 52 + col * 40, y + 30 + row * 36, 28, 28)
+    drawItem(c, word, x - 38 + col * 40, y + 44 + row * 36 + (lit ? beat : 0), 18)
+    label(c, word, x - 38 + col * 40, y + 64 + row * 36, 8, '#50343a')
+    if (lit) sign(x - 38 + col * 40, y + 74 + row * 36, '!')
+  })
+}
+function themeArt(c: Pen, theme: string, x: number, y: number, beat: number) {
+  const b = brush(c)
+  if (theme === 'weather' || theme === 'seasons') {
+    b('#ffd25a', x + 28, y - 58, 10, 10)
+    b('#8ec8e8', x - 36, y - 54, 16, 6)
+    b('#fffefa', x - 20, y - 48 + beat, 3, 8)
+  } else if (theme === 'space') {
+    b('#34506a', x - 40, y - 62, 80, 18)
+    b('#ffd25a', x + 22, y - 58, 8, 8)
+    b('#fffefa', x - 24, y - 56, 3, 3)
+    b('#fffefa', x - 8, y - 52, 2, 2)
+  } else if (theme === 'colors') {
+    ;['#e15b45', '#3aa0d8', '#3aa06a', '#f477a0'].forEach((color, i) => b(color, x - 28 + i * 14, y - 58, 10, 10))
+  } else if (theme === 'family' || theme === 'home') {
+    b('#f0c16a', x - 28, y - 56, 8, 8)
+    b('#e15b45', x - 30, y - 48, 12, 12)
+    b('#c4844e', x + 16, y - 56, 8, 8)
+    b('#4b609b', x + 14, y - 48, 12, 12)
+  } else if (theme === 'festival' || theme === 'food' || theme === 'table' || theme === 'fruit') {
+    b('#e15b45', x - 10, y - 58, 20, 8)
+    b('#ffd25a', x - 2, y - 64, 4, 6)
+  } else if (theme === 'safety' || theme === 'city' || theme === 'travel' || theme === 'past') {
+    b('#34506a', x + 30, y - 52, 4, 22)
+    b('#e15b45', x + 28, y - 54, 8, 4)
+    b('#ffd25a', x + 28, y - 48, 8, 4)
+    b('#7dce55', x + 28, y - 42, 8, 4)
+  } else if (theme === 'animals' || theme === 'farm' || theme === 'nature') {
+    b('#7dce55', x - 36, y - 50, 18, 8)
+    b('#c4844e', x + 18, y - 54, 16, 12)
+    b('#6b4428', x + 22, y - 42, 4, 8)
+  } else if (theme === 'numbers') {
+    ;['1', '2', '3'].forEach((n, i) => label(c, n, x - 20 + i * 20, y - 56, 12, ink))
+  } else if (theme === 'rules' || theme === 'time') {
+    b('#fff4d1', x - 16, y - 64, 32, 20)
+    b('#e15b45', x - 2, y - 60, 4, 10)
+    b(ink, x - 1, y - 52, 8, 3)
+  } else if (theme === 'health' || theme === 'feelings' || theme === 'height') {
+    b('#e15b45', x - 4, y - 62, 8, 18)
+    b('#e15b45', x - 10, y - 56, 20, 8)
+  } else if (theme === 'money' || theme === 'shop') {
+    b('#ffd25a', x - 10, y - 58, 20, 14)
+    b('#c4844e', x - 6, y - 54, 12, 6)
+  } else if (theme === 'energy') {
+    b('#f4f7fb', x - 3, y - 64, 6, 22)
+    b('#e7b14a', x - 16, y - 56 + beat, 32, 4)
+  } else if (theme === 'plants') {
+    b('#3aa06a', x - 30, y - 58, 10, 16)
+    b('#7dce55', x - 34, y - 62, 18, 8)
+    b('#3aa06a', x + 16, y - 54, 8, 14)
+  } else if (theme === 'numbers' || theme === 'time') {
+    b('#fff4d1', x - 16, y - 62, 32, 18)
+    b('#50343a', x - 2, y - 58, 3, 8)
+    b('#50343a', x - 2, y - 52, 10, 3)
+  } else if (theme === 'feelings' || theme === 'health' || theme === 'height') {
+    b('#f477a0', x - 8, y - 58, 16, 14)
+    b('#fffefa', x - 4, y - 54, 3, 3)
+    b('#fffefa', x + 2, y - 54, 3, 3)
+  } else if (theme === 'toys' || theme === 'play' || theme === 'weekend' || theme === 'friends' || theme === 'greet') {
+    b('#ed712e', x - 10, y - 58, 20, 12)
+    b('#ffd25a', x - 4, y - 62, 8, 6)
+  } else if (theme === 'shop' || theme === 'money' || theme === 'places' || theme === 'community' || theme === 'jobs') {
+    b('#c4554a', x - 22, y - 52, 28, 16)
+    b('#e7b14a', x - 24, y - 58, 32, 6)
+    b('#6b4428', x - 12, y - 44, 8, 8)
+  } else if (theme === 'clothes') {
+    b('#4b609b', x - 18, y - 58, 12, 16)
+    b('#f477a0', x + 6, y - 56, 12, 14)
+  } else if (theme === 'rules') {
+    b('#e15b45', x - 10, y - 60, 20, 16)
+    b('#fffefa', x - 6, y - 54, 12, 3)
+  } else if (theme === 'energy') {
+    b('#ffd25a', x - 8, y - 62, 16, 16)
+    b('#8ec8e8', x + 16, y - 54, 14, 6)
+  }
 }
 
 function drawYard(c: Pen, f: Frame, beat: number, sign: (x: number, y: number, text: string) => void) {
@@ -597,6 +724,125 @@ function drawYard(c: Pen, f: Frame, beat: number, sign: (x: number, y: number, t
   }
 }
 
+function fieldActors(c: Pen, f: Frame, field: Field, beat: number) {
+  const b = brush(c)
+  const { host, ready, parcel, pending, collected } = field
+  for (const flag of field.flags) {
+    b(ink, flag.x - 22, flag.y - 43, 4, 42)
+    b('#ef6341', flag.x - 45, flag.y - 43, 23, 16)
+    b(sun, flag.x - 38, flag.y - 39, 8, 8)
+  }
+  if (f.overview) {
+    for (const s of field.spots) {
+      if (collected.includes(s.index) || s.index === parcel) continue
+      b(ink, s.x - 31, s.y - 31, 62, 62)
+      b(sun, s.x - 23, s.y - 23, 46, 46)
+    }
+    label(c, '★', host.x, host.y, 88, '#f86939')
+    b(ink, f.feet.x - 30, f.feet.y - 30, 60, 60)
+    b('#fffefa', f.feet.x - 22, f.feet.y - 22, 44, 44)
+    b('#eb4236', f.feet.x - 14, f.feet.y - 14, 28, 28)
+    return
+  }
+  // 向导身边的小招牌随着本单元的探索进度点亮。
+  c.save()
+  c.translate(host.x + 35, host.y - 15)
+  c.scale(.55, .55)
+  b(ink, -4, -35, 8, 60)
+  b(ink, -46, -72, 92, 52)
+  b('#ffe4a0', -42, -68, 84, 44)
+  themeArt(c, field.theme, 0, 0, beat)
+  for (let i = 0; i < 6; i++) b(collected.includes(i) ? '#299660' : '#af8566', -34 + i * 12, -34, 8, 7)
+  c.restore()
+  person(c, host, '#308b83', beat, 'bunny')
+  const title = ready ? '! ' + field.name : field.name
+  const w = title.length * 8 + 12
+  b(ink, host.x - w / 2, host.y - 75, w, 21)
+  b(ready ? sun : light, host.x - w / 2 + 2, host.y - 73, w - 4, 17)
+  label(c, title, host.x, host.y - 64, 13, ink)
+  for (const spot of field.spots) {
+    const { action, index, word } = spot
+    if (parcel === index) continue
+    const at = pending[index]
+    const { x, y } = positionOf(spot, f.time)
+    if (collected.includes(index)) {
+      if (action === 'grow') drawItem(c, 'flower', x, y, 26)
+      else if (action === 'dig') b('#99835c', x - 12, y, 24, 6)
+      else if (action !== 'catch') drawItem(c, 'star', x, y, 13)
+      continue
+    }
+    b(shade, x - 17, y + 9, 34, 7)
+    const waiting = at && f.time - at < (action === 'grow' ? GROW_MS : action === 'fish' ? BITE_MS : 0)
+    b(ink, x - 18, y - 20, 36, 36)
+    b(waiting ? '#86cebf' : sun, x - 16, y - 18, 32, 32)
+    b(light, x - 13, y - 15, 26, 26)
+    if (action === 'dig' && !at) {
+      b('#61586b', x - 10, y - 6, 20, 12)
+      b('#9593a1', x - 6, y - 11, 12, 8)
+      b('#91f2dc', x - 4, y - 6, 6, 6)
+    } else if (action === 'parcel') {
+      b('#ac6043', x - 10, y - 10, 20, 18)
+      b('#ffe594', x - 2, y - 10, 4, 18)
+      b('#ffe594', x - 10, y - 6, 20, 3)
+    } else {
+      const icon = action === 'grow' ? !at ? 'seed' : waiting ? 'leaf' : 'flower'
+        : action === 'fish' ? 'fish' : word
+      drawItem(c, icon, x, y - 2, 22, true)
+    }
+    const top = y - 33 + beat
+    b(ink, x - 5, top - 2, 10, 10)
+    b(waiting ? '#79e7d2' : '#ffe461', x - 3, top, 6, 6)
+    if (f.hints || (at && !waiting)) {
+      const width = word.length * 8 + 10
+      b(ink, x - width / 2, top - 19, width, 17)
+      label(c, word, x, top - 10, 12, light)
+    }
+  }
+  const { x, y } = f.feet
+  if (field.buddy) {
+    const py = y - (field.wings ? 24 : 6) + beat
+    if (field.wings) for (const dx of [-15, 8]) b(light, x - 26 + dx, py - 6 - beat, 9, 7)
+    drawItem(c, field.buddy, x - 26, py, 22)
+  }
+  if (parcel >= 0) drawItem(c, 'box', x + 18, y - 28, 21)
+  if (field.crown) {
+    b(sun, x - 10, y - 54, 20, 7)
+    for (const dx of [-10, -2, 6]) b(sun, x + dx, y - 58, 4, 6)
+  }
+}
+
+function decoration(c: Pen, block: Block, time: number) {
+  const b = brush(c)
+  const { word, x, y } = block
+  b(shade, x - 17, y + 13, 35, 7)
+  if (word === 'fence') {
+    b('#834935', x - 24, y - 4, 48, 6)
+    b('#bf7647', x - 24, y + 6, 48, 5)
+    for (const dx of [-19, -4, 11]) {
+      b(ink, x + dx, y - 14, 10, 31)
+      b('#ffd497', x + dx + 2, y - 12, 6, 25)
+    }
+  } else if (word === 'lamp') {
+    b('#ffdf683d', x - 22, y - 28, 44, 38)
+    b(ink, x - 3, y - 15, 6, 31)
+    b(ink, x - 11, y - 24, 22, 18)
+    b('#ffad3b', x - 8, y - 21, 16, 12)
+    b(Math.sin(time / 350) > 0 ? light : sun, x - 5, y - 19, 10, 9)
+  } else if (word === 'hut' || word === 'mill') {
+    b(ink, x - 17, y - 12, 34, 29)
+    b('#ffe2a5', x - 15, y - 10, 30, 24)
+    b('#8c5035', x - 6, y + 1, 12, 14)
+    for (let i = 0; i < 5; i++) b(i % 2 ? '#d26748' : '#b54a40', x - 21 + 4 * i, y - 10 - i * 4, 42 - 8 * i, 5)
+    if (word === 'mill') {
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + time / 1000
+        for (let r = 0; r < 20; r += 3) b(light, x - 3 + Math.cos(a) * r, y - 14 + Math.sin(a) * r, 6, 6)
+      }
+      b('#794735', x - 3, y - 14, 6, 6)
+    }
+  } else drawItem(c, word, x, y, 32)
+}
+
 function townActors(c: Pen, f: Frame) {
   const b = brush(c)
   const beat = Math.round(Math.sin(f.time / 260) * 3)
@@ -639,6 +885,18 @@ function townActors(c: Pen, f: Frame) {
   drawItem(c, 'tree', park.x, park.y - 6, 22)
   stall(trip.x, trip.y, '#e7b14a', seen.includes('trip') ? 'Trip' : '! Trip')
   drawItem(c, 'van', trip.x, trip.y - 4, 22)
+  const beach = placeBy('beach')
+  const pier = placeBy('pier')
+  const mill = placeBy('mill')
+  const barn = placeBy('barn')
+  const cave = placeBy('cave')
+  stall(beach.x, beach.y, '#e7b14a', seen.includes('beach') ? 'Beach' : '! Beach')
+  drawItem(c, 'sun', beach.x, beach.y - 6, 18)
+  stall(pier.x, pier.y, '#4b609b', seen.includes('pier') ? 'Pier' : '! Pier')
+  drawItem(c, 'boat', pier.x + 36, pier.y + 8, 22)
+  stall(mill.x, mill.y, '#e7b14a', seen.includes('mill') ? 'Mill' : '! Mill')
+  stall(barn.x, barn.y, '#c4554a', seen.includes('barn') ? 'Barn' : '! Barn')
+  stall(cave.x, cave.y, '#6e675e', seen.includes('cave') ? 'Cave' : '! Cave')
   const album = f.album || {}
   const ranks = f.ranks || {}
   const mark = (key: string, x: number, y: number, name: string, known: boolean) => {
@@ -711,6 +969,7 @@ function townActors(c: Pen, f: Frame) {
   const plants = album.park || []
   plants.slice(-(3 + (ranks.park || 0))).forEach((word, i) => drawItem(c, word, park.x - 24 + (i % 4) * 14, park.y + 16 + Math.floor(i / 4) * 12, 12))
   mark('park', park.x, park.y - 70, 'Park', seen.includes('park'))
+  if (f.scene) drawScene(c, f.scene, beat, sign)
   if (f.menu) {
     menuAt(f.menu).forEach((p, i) => {
       b('#e25b45', p.x - 22, p.y - 22, 44, 44)
@@ -719,10 +978,7 @@ function townActors(c: Pen, f: Frame) {
       sign(p.x, p.y - 32, f.menu!.words[i] || '')
     })
   }
-  for (const block of f.builds || []) {
-    b(shade, block.x - 16, block.y + 14, 32, 6)
-    drawItem(c, block.word, block.x, block.y, 32)
-  }
+  for (const block of f.builds || []) decoration(c, block, f.time)
   for (const node of nodes) {
     if (gone.has(node.id)) {
       b('#6b4428', node.x - 10, node.y + 8, 20, 8)
@@ -792,7 +1048,87 @@ function townActors(c: Pen, f: Frame) {
     b('#fff6d8', f.target.x - 7, f.target.y - 2, 14, 4)
     b('#ed712e', f.target.x - 3, f.target.y - 5, 6, 6)
   }
+  if (f.arcade) {
+    for (const hazard of f.arcade.hazards) {
+      b(hazard.stunned ? '#9aa39a' : '#e15b45', hazard.x - 16, hazard.y - 16, 32, 32)
+      b('#fff4d1', hazard.x - 13, hazard.y - 13, 26, 26)
+      drawItem(c, hazard.word, hazard.x, hazard.y + (hazard.stunned ? 2 : beat), 20)
+      if (!hazard.stunned) sign(hazard.x, hazard.y - 28, '!')
+    }
+    for (const pad of f.arcade.pads) {
+      b(pad.id.startsWith('stone') ? '#9aa089' : '#7dce55', pad.x - 16, pad.y - 8, 32, 16)
+      b('#fff6d8', pad.x - 10, pad.y - 4, 20, 8)
+    }
+    drawItem(c, 'boat', f.arcade.boat.x, f.arcade.boat.y + beat, 24)
+    b('#f4f7fb', f.arcade.mill.x - 4, f.arcade.mill.y - 28, 8, 36)
+    b('#e7b14a', f.arcade.mill.x - 22, f.arcade.mill.y - 8 + beat, 44, 6)
+    for (const item of f.arcade.switches) {
+      b(item.lit ? '#7dce55' : '#c4a06a', item.x - 14, item.y - 8, 28, 16)
+      b('#fff4d1', item.x - 6, item.y - 4, 12, 8)
+    }
+    for (const crate of f.arcade.crates) {
+      b('#8a5a32', crate.x - 14, crate.y - 12, 28, 24)
+      b('#c4844e', crate.x - 11, crate.y - 9, 22, 18)
+    }
+    for (const gift of f.arcade.loot) {
+      b('#ffd25a', gift.x - 14, gift.y - 18 + beat, 28, 28)
+      if (gift.id === 'heart' || gift.id.startsWith('heart')) {
+        b('#e15b45', gift.x - 8, gift.y - 8 + beat, 7, 7)
+        b('#e15b45', gift.x + 1, gift.y - 8 + beat, 7, 7)
+        b('#e15b45', gift.x - 6, gift.y - 2 + beat, 12, 8)
+      } else if (gift.id === 'key') {
+        b('#e7b14a', gift.x - 8, gift.y - 4 + beat, 12, 6)
+        b('#e7b14a', gift.x + 2, gift.y - 8 + beat, 6, 14)
+        b('#8a5a32', gift.x - 4, gift.y - 2 + beat, 3, 3)
+      } else drawItem(c, gift.word, gift.x, gift.y + beat, 18)
+    }
+    if (f.arcade.fall) {
+      b('#ffd25a', f.arcade.fall.x - 10, f.arcade.fall.y - 10, 20, 20)
+      drawItem(c, 'star', f.arcade.fall.x, f.arcade.fall.y, 16)
+    }
+    if (f.arcade.flag) {
+      drawItem(c, 'flag', f.arcade.flag.x, f.arcade.flag.y + beat, 22)
+      sign(f.arcade.flag.x, f.arcade.flag.y - 28, '!')
+    }
+    for (const box of f.arcade.chests) {
+      b(box.id === 'chest-lock' && !f.arcade.unlocked ? '#6b4428' : '#8a5a32', box.x - 14, box.y - 10 + beat, 28, 20)
+      b('#e7b14a', box.x - 12, box.y - 16 + beat, 24, 8)
+      b(box.id === 'chest-lock' && !f.arcade.unlocked ? '#e15b45' : '#fff4d1', box.x - 3, box.y - 4 + beat, 6, 6)
+    }
+    for (const spark of f.arcade.fx) {
+      const age = f.time - spark.born
+      const lift = Math.round(age / 28)
+      const color = spark.kind === 'dust' ? '#d7c39a' : spark.kind === 'burst' ? '#ed712e' : '#ffd25a'
+      b(color, spark.x - 10, spark.y - lift, 4, 4)
+      b(color, spark.x + 8, spark.y - lift - 4, 3, 3)
+      b('#fff6d8', spark.x - 2, spark.y - lift - 8, 3, 3)
+    }
+    if (f.time < f.arcade.swing) {
+      b('#ed712e', f.feet.x + 8, f.feet.y - 28, 22, 6)
+      b('#fff6d8', f.feet.x + 18, f.feet.y - 34, 8, 8)
+    }
+    if (f.time < f.arcade.dash) {
+      b('#fff6d8', f.feet.x - 22, f.feet.y - 8, 10, 3)
+      b('#ffd25a', f.feet.x - 28, f.feet.y - 2, 12, 3)
+    }
+    if (f.time < f.arcade.magnet) {
+      b('#8ec8e8', f.feet.x - 22, f.feet.y - 42, 44, 3)
+      b('#8ec8e8', f.feet.x - 22, f.feet.y + 2, 44, 3)
+    }
+    if (f.time < f.arcade.shield) {
+      b('#8ec8e8', f.feet.x - 18, f.feet.y - 38, 36, 4)
+      b('#8ec8e8', f.feet.x - 18, f.feet.y - 4, 36, 4)
+      b('#8ec8e8', f.feet.x - 18, f.feet.y - 38, 4, 38)
+      b('#8ec8e8', f.feet.x + 14, f.feet.y - 38, 4, 38)
+    }
+  }
   if (f.riding) drawItem(c, 'bike', f.feet.x, f.feet.y + 8, 26)
+  if (f.field) fieldActors(c, f, f.field, beat)
+  if (f.target) {
+    const { x, y } = f.target
+    b('#fff8d7', x - 9, y - 2, 18, 5)
+    b('#e96631', x - 3, y - 9, 6, 16)
+  }
   if (f.mark) {
     const y = f.mark.y - 48 + beat
     b('#ed712e', f.mark.x - 6, y, 12, 12)

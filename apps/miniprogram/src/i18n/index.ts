@@ -3,6 +3,9 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import { EN, EN_PATTERNS, EN_WEEKDAY_SHORT, EN_MONTH_SHORT } from './en'
 
+/** 分包词条。主包只留首页和登录用得到的翻译，工具页打开时再并进来。 */
+const EXTRA: Record<string, string> = {}
+
 export type Locale = 'zh' | 'en'
 
 export const LOCALE_KEY = 'myhome.mp.locale'
@@ -50,7 +53,7 @@ export function translate(text: string): string {
   if (!text || !CJK.test(text)) return text
   const hit = cache.get(text)
   if (hit !== undefined) return hit
-  let out: string | undefined = EN[text]
+  let out: string | undefined = EN[text] ?? EXTRA[text]
   if (out === undefined) {
     for (const [pattern, render] of EN_PATTERNS) {
       const match = text.match(pattern)
@@ -77,7 +80,18 @@ export function t(text: string, params?: Params) {
 /** 同一句中文在不同位置英文不同时，用上下文区分，例如按钮上的「未完成」是动作不是状态。 */
 export function tc(context: string, text: string, params?: Params) {
   if (locale.value !== 'en') return fill(text, params)
-  return fill(EN[`${context}:${text}`] ?? translate(text), params)
+  return fill(EN[`${context}:${text}`] ?? EXTRA[`${context}:${text}`] ?? translate(text), params)
+}
+
+/** 分包页面在首次翻译前调用。重复进入同一分包不会重复登记。 */
+export function addMessages(dict: Record<string, string>) {
+  let changed = false
+  for (const [key, value] of Object.entries(dict)) {
+    if (EXTRA[key] === value) continue
+    EXTRA[key] = value
+    changed = true
+  }
+  if (changed) cache.clear()
 }
 
 /** dayjs 格式也走词典，例如 t('M月D日') 在英文下是 'MMM D'。 */

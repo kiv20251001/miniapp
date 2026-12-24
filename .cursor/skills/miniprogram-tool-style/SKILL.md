@@ -14,8 +14,8 @@ description: >-
 
 | 孩子怎么用 | 照谁做 | 顶部分段 |
 | --- | --- | --- |
-| 拖、点、数，然后做题、打印 | `subpages/units`（模式多）、`subpages/clock`（一种玩法）、`subpages/pizza`、`subsolar/cube` | 探索 / 小测验 / 打印题目 |
-| 只看、听讲解，没有对错 | `subsolar/body`、`subsolar/index`（太阳系） | 身体探索 / 工作演示，或单场景。不要硬加测验 |
+| 拖、点、数，然后做题、打印 | `subpages/units`（模式多）、`subpages/clock`（一种玩法）、`subpages/pizza`、`subcube` | 探索 / 小测验 / 打印题目 |
+| 只看、听讲解，没有对错 | `subbody`、`subsolar/index`（太阳系） | 身体探索 / 工作演示，或单场景。不要硬加测验 |
 | 连续小游戏，对错就在台上 | `subpages/logic` | 一条闯关，画布上拖、点、推或称。问号和下面的说明都是这一关怎么操作，并有看答案。不要按题型分成固定分段，不要另开测验和打印，也不要做成点一下就过的选项题 |
 | 填参数后出一张卷子 | `subpages/copybook`、`subpages/maths` | 没有探索台。表单 + 生成 + 保存 |
 
@@ -95,7 +95,7 @@ description: >-
 
 ## 文案和素材
 
-- 界面句子包 `t('中文')`，英文写进 `src/i18n/en.ts`。改完跑 `npm run check:i18n -w @myhome/miniprogram`。
+- 界面句子包 `t('中文')`。首页和登录用的英文写在 `src/i18n/en.ts`；只被一个分包用到的英文写在该分包的 `en.ts`，页面先 `import './pack-i18n'`（子目录页面用 `../pack-i18n`）。改完跑 `npm run check:i18n -w @myhome/miniprogram`。
 - 讲解自己写，不抄教材和百科。
 - 图标、天平、尺子、物品用代码画。工具箱图标走 `scripts/render-tool-icons.mjs`，分享图走 `scripts/render-share-covers.mjs`。来源记到 `docs/third-party-assets.md`。
 - 用到 three.js 的放 `src/subsolar/`，别的放 `src/subpages/`。两个分包不能互相 import。

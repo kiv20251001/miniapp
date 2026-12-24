@@ -11,6 +11,59 @@ const colors: Record<string, string> = {
 }
 
 const art: Record<string, string[]> = {
+  rocket: [
+    '.....##.....',
+    '....#rr#....',
+    '...#rRrr#...',
+    '...#wwwi#...',
+    '...#wUUi#...',
+    '...#wuUi#...',
+    '..##wwwi##..',
+    '.#r#wwwi#r#.',
+    '#rr#rrrR#rr#',
+    '###.####.###',
+    '....#YY#....',
+    '....#ll#....',
+    '.....##.....',
+  ],
+  duck: [
+    '.....####...',
+    '....#lyyy#..',
+    '....#yy#y#..',
+    '....#yyyYoo#',
+    '.#...#yyY#..',
+    '#l###lyyY#..',
+    '#yllyyyyy#..',
+    '.#yYYYyYY#..',
+    '..#YYYYY#...',
+    '...#####....',
+  ],
+  panda: [
+    '.###....###.',
+    '#####..#####',
+    '###wwwwww###',
+    '.#wwwwwwww#.',
+    '#ww##ww##ww#',
+    '#w#i#ww#i#w#',
+    '#w##wwww##w#',
+    '#ppww##wwpp#',
+    '.#iwwwwwwi#.',
+    '..##iiii##..',
+    '....####....',
+  ],
+  smile: [
+    '...######...',
+    '..#llyyyy#..',
+    '.#lyyyyyyy#.',
+    '#lyyyyyyyyy#',
+    '#yy##yy##yy#',
+    '#yy##yy##yy#',
+    '#ppyyyyyypp#',
+    '#yy#yyyy#yy#',
+    '.#yy####yY#.',
+    '..#YYYYYY#..',
+    '...######...',
+  ],
   cat: [
     '..##........##..',
     '.#Yo#......#oY#.',
@@ -931,6 +984,102 @@ function drawCatch(ctx: CanvasRenderingContext2D, word: string, x: number, y: nu
   return false
 }
 
+const swatch: Record<string, string> = { red: '#e15b45', blue: '#3aa0d8', green: '#3aa06a', pink: '#f477a0', black: '#302741', white: '#fffefa', yellow: '#ffd25a', orange: '#f0a020' }
+const tally: Record<string, string> = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10' }
+
+function drawLesson(ctx: CanvasRenderingContext2D, word: string, x: number, y: number, size: number) {
+  const s = size / 16
+  const block = (dx: number, dy: number, w: number, h: number, color: string) => {
+    ctx.fillStyle = color
+    ctx.fillRect(Math.round(x + dx * s), Math.round(y + dy * s), Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)))
+  }
+  if (swatch[word]) {
+    block(-6, -6, 12, 12, swatch[word])
+    block(-6, -6, 12, 2, '#fff6d8')
+    return true
+  }
+  if (tally[word]) {
+    block(-6, -7, 12, 14, '#fff4d1')
+    ctx.fillStyle = '#50343a'
+    ctx.font = `bold ${Math.max(10, Math.round(size * 0.55))}px sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(tally[word], x, y + 1)
+    return true
+  }
+  if (word === 'mom' || word === 'dad' || word === 'kid' || word === 'grandma' || word === 'grandpa' || word === 'sister' || word === 'brother' || word === 'friend' || word === 'teacher') {
+    block(-3, -7, 6, 5, word === 'dad' || word === 'grandpa' || word === 'brother' ? '#c4844e' : '#f0c16a')
+    block(-4, -2, 8, 8, word === 'kid' || word === 'friend' ? '#3aa0d8' : word === 'teacher' ? '#4b609b' : '#e15b45')
+    return true
+  }
+  if (word === 'apple' || word === 'flower' || word === 'ruler' || word === 'pencil' || word === 'eye' || word === 'ear') {
+    if (word === 'apple') { block(-5, -4, 10, 10, '#e15b45'); block(-1, -7, 2, 3, '#3aa06a') }
+    else if (word === 'flower') { block(-2, -1, 4, 8, '#3aa06a'); block(-5, -6, 10, 6, '#f477a0') }
+    else if (word === 'ruler') { block(-7, -2, 14, 4, '#ffd25a'); block(-5, -1, 1, 2, '#50343a'); block(-1, -1, 1, 2, '#50343a'); block(3, -1, 1, 2, '#50343a') }
+    else if (word === 'pencil') { block(-6, -2, 10, 4, '#ffd25a'); block(4, -2, 3, 4, '#e15b45') }
+    else if (word === 'eye') { block(-6, -3, 12, 6, '#fffefa'); block(-2, -2, 4, 4, '#3aa0d8') }
+    else { block(-4, -6, 8, 10, '#f0c16a'); block(-2, -3, 4, 5, '#e7c07a') }
+    return true
+  }
+  if (word === 'dog') {
+    block(-6, -2, 10, 6, '#c4844e')
+    block(3, -5, 5, 5, '#8a5a32')
+    block(-5, 3, 2, 3, '#6b4428')
+    block(2, 3, 2, 3, '#6b4428')
+    return true
+  }
+  if (word === 'sad' || word === 'glad') {
+    block(-6, -6, 12, 12, '#ffd25a')
+    block(-3, -2, 2, 2, '#50343a')
+    block(2, -2, 2, 2, '#50343a')
+    block(-3, 3, 6, 2, word === 'glad' ? '#e15b45' : '#50343a')
+    return true
+  }
+  if (word === 'snow' || word === 'wind' || word === 'hot' || word === 'cold') {
+    if (word === 'snow') { block(-5, -5, 4, 4, '#fffefa'); block(1, -2, 4, 4, '#d4edff'); block(-2, 2, 4, 4, '#fffefa') }
+    else if (word === 'wind') { block(-7, -3, 12, 2, '#8ec8e8'); block(-5, 1, 12, 2, '#3aa0d8'); block(-7, 5, 10, 2, '#8ec8e8') }
+    else if (word === 'hot') { block(-4, -4, 8, 8, '#ffd25a'); block(-1, -7, 2, 3, '#e15b45') }
+    else { block(-5, -5, 10, 10, '#8ec8e8'); block(-2, -2, 4, 4, '#fffefa') }
+    return true
+  }
+  if (word === 'clock' || word === 'day' || word === 'night' || word === 'week') {
+    block(-6, -6, 12, 12, word === 'night' ? '#34506a' : '#fff4d1')
+    block(-1, -4, 2, 5, word === 'night' ? '#ffd25a' : '#50343a')
+    block(-1, -1, 4, 2, word === 'night' ? '#ffd25a' : '#50343a')
+    return true
+  }
+  if (word === 'farm') {
+    block(-7, -1, 14, 8, '#c4554a')
+    block(-4, -6, 8, 5, '#e7b14a')
+    return true
+  }
+  if (word === 'bread' || word === 'fruit') {
+    block(-6, -3, 12, 8, word === 'bread' ? '#e7c07a' : '#e15b45')
+    block(-3, -6, 6, 3, word === 'bread' ? '#c4844e' : '#3aa06a')
+    return true
+  }
+  if (word === 'shop' || word === 'home' || word === 'room' || word === 'park') {
+    block(-7, -2, 14, 9, word === 'park' ? '#3aa06a' : '#c4554a')
+    block(-3, 1, 6, 6, '#6b4428')
+    block(-8, -6, 16, 4, '#e7b14a')
+    return true
+  }
+  if (word === 'coat' || word === 'dress' || word === 'shoe') {
+    block(-5, -6, 10, 12, word === 'dress' ? '#f477a0' : word === 'shoe' ? '#6b4428' : '#4b609b')
+    return true
+  }
+  if (word === 'tall' || word === 'short') {
+    block(-2, word === 'tall' ? -8 : -3, 4, word === 'tall' ? 14 : 8, '#3aa0d8')
+    return true
+  }
+  if (word === 'stop' || word === 'safe' || word === 'quiet' || word === 'help' || word === 'job' || word === 'read' || word === 'sing' || word === 'left' || word === 'right') {
+    block(-6, -6, 12, 12, word === 'stop' ? '#e15b45' : '#ffd25a')
+    block(-3, -1, 6, 2, '#50343a')
+    return true
+  }
+  return false
+}
+
 /** 以 (x, y) 为中心绘制；直接在调用方的坐标系内对齐像素边界。 */
 function drawProduce(ctx: CanvasRenderingContext2D, word: string, x: number, y: number, size: number) {
   let n = 0
@@ -955,11 +1104,20 @@ function drawProduce(ctx: CanvasRenderingContext2D, word: string, x: number, y: 
   }
 }
 
-export function drawItem(ctx: CanvasRenderingContext2D, word: string, x: number, y: number, size: number): void {
+export function drawItem(ctx: CanvasRenderingContext2D, word: string, x: number, y: number, size: number, letterFallback = false): void {
   const rows = art[word]
   if (!(size > 0)) return
   if (!Array.isArray(rows)) {
-    if (!drawCatch(ctx, word, x, y, size)) drawProduce(ctx, word, x, y, size)
+    if (drawCatch(ctx, word, x, y, size) || drawLesson(ctx, word, x, y, size)) return
+    // Abstract course words get a letter stamp, never a random vegetable.
+    if (!letterFallback) return drawProduce(ctx, word, x, y, size)
+    ctx.fillStyle = ['#377d79', '#8c4f76', '#4764a2'][word.charCodeAt(0) % 3]
+    ctx.fillRect(x - size / 2, y - size / 2, size, size)
+    ctx.fillStyle = '#fff4d5'
+    ctx.font = `bold ${Math.round(size * .72)}px sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(word.charAt(0).toUpperCase(), x, y)
     return
   }
   const width = rows[0].length
