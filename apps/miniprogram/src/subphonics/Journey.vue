@@ -2,8 +2,7 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isEn, t } from '@/i18n'
 import { books } from './books'
-import { ipa, voiceKeys } from './lessons'
-import { lineKeys } from './play'
+import { ipa, wordKey } from './lessons'
 import { advance, bookWins, challenge, lamps, nextStop, pets, runId, score, unlocked, wordAudio } from './campaign'
 import { expeditionKey } from './expedition'
 import { actionFor } from './field'
@@ -36,7 +35,6 @@ const bad = ref(-1)
 const busy = ref(false)
 const flipped = ref(false)
 const { status, playing } = audio
-const recorded = new Set(voiceKeys())
 function currentRound() {
   const spot = sites.value[selected.value]
   return spot && ['hunt', 'repair', 'build'].includes(checkpoint.value)
@@ -79,7 +77,7 @@ const clue = computed(() => {
   return en.value ? text : `${text} · ${word.zh}`
 })
 const assist = computed(() => {
-  if (talking.value) return t('点对话听拼读，点橙色按钮出发。')
+  if (talking.value) return t('点对话再听一遍，点橙色按钮出发。')
   if (stage.value === 'won') return t('全对得三星，错三次以内得两星。重玩保留最高星。')
   if (memorizing.value) return t('记住三张卡的位置')
   if (choosing.value) return t('点亮黄色卡片')
@@ -128,14 +126,10 @@ function equip(pet: string) {
   save()
   close()
 }
-function say(line: string) {
-  const keys = lineKeys(line, recorded).filter(key => recorded.has(key))
-  if (keys.length) void audio.say(keys)
-}
 function listen() {
   if (busy.value || menu.value) return
-  if (stage.value === 'reply' || stage.value === 'won') say(play.value.reply)
-  else if (talking.value) say(turns.value[0].en)
+  if (stage.value === 'reply' || stage.value === 'won') void audio.say(play.value.reply)
+  else if (talking.value) void audio.say(turns.value.map(line => line.en))
   else void audio.say(wordAudio(round.value.word))
 }
 function vibrate(type: 'light' | 'medium' | 'heavy') {
@@ -178,11 +172,20 @@ function miss(i: number) {
   listen()
   timer = setTimeout(() => { bad.value = -1 }, 400)
 }
+// 等示范音读完再进下一步，避免长句被切断；录音异常时最多等十六秒。
+function finishAfter(ms: number) {
+  const limit = Date.now() + 16000
+  const check = () => {
+    if (playing.value && Date.now() < limit) timer = setTimeout(check, 150)
+    else finish()
+  }
+  timer = setTimeout(check, ms)
+}
 function confirmWord() {
   busy.value = true
   tune.ok()
   vibrate('medium')
-  timer = setTimeout(finish, 850)
+  finishAfter(850)
 }
 function catchWord(i: number) {
   if (busy.value || bad.value >= 0) return
@@ -222,18 +225,17 @@ function pick(i: number) {
   const sound = word.parts[placed.value.length]?.sound
   placed.value.push(i)
   cue.value = false
-  if (stage.value === 'reply') say(tray[i])
-  else if (sound && recorded.has('/' + sound)) void audio.say('/' + sound)
+  const done = placed.value.length === answer.length
+  if (stage.value === 'reply') void audio.say(done ? play.value.reply : wordKey(tray[i]))
+  else if (done) void audio.say(sound ? ['/' + sound, word.text] : word.text)
+  else if (sound) void audio.say('/' + sound)
   else tune.tap()
-  if (placed.value.length < answer.length) { vibrate('light'); return }
+  if (!done) { vibrate('light'); return }
   busy.value = true
   help.value = false
-  if (stage.value !== 'reply') {
-    if (recorded.has(word.text)) void audio.say(sound ? ['/' + sound, word.text] : word.text)
-  }
   vibrate('medium')
   tune.ok()
-  timer = setTimeout(finish, 1100)
+  finishAfter(1100)
 }
 function retry() {
   void audio.prepare().then(() => { if (alive && props.active) listen() })
@@ -306,7 +308,7 @@ onBeforeUnmount(() => { alive = false; suspend() })
       <view v-else class="desk">
         <view v-if="help" class="assist fade-up" @click="help = false">{{ assist }} ×</view>
         <view v-if="talking" class="fade-up">
-          <view v-for="line in turns" :key="line.who" class="speech press" hover-class="press-on" hover-stay-time="80" @click="say(line.en)">
+          <view v-for="line in turns" :key="line.who" class="speech press" :class="{ speaking: playing === line.en }" hover-class="press-on" hover-stay-time="80" @click="audio.say(line.en)">
             <text class="speaker">{{ line.who }}</text>
             <view class="title">{{ line.en }}<text v-if="!en" class="sub">{{ line.zh }}</text></view>
           </view>
@@ -382,6 +384,7 @@ onBeforeUnmount(() => { alive = false; suspend() })
 .sub, .caption { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; color: #815942; }
 .speaker { font-size: 13px; background: #ffe0a2; color: #813c29; border-radius: 7px; padding: 4px; min-width: 36px; text-align: center; }
 .speech:nth-child(2) .speaker { color: #246c62; background: #c6efd5; }
+.speech.speaking .title { color: #b74d23; }
 .question, .answer { display: block; font-size: 18px; font-weight: 800; }
 .listen { color: white; background: #267c6b; box-shadow: 0 3px #275449; flex: none; }
 .playing { background: #dc6329; }

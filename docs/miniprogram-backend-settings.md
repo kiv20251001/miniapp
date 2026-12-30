@@ -124,9 +124,9 @@
 
 **云存储文件（自然拼读闯关）**
 
-把 `apps/miniprogram/cloud-storage/phonics/town-v1.bin` 和 `cloud-storage/share/phonics.jpg` 分别上传到测试和正式环境的 `phonics/town-v1.bin`、`share/phonics.jpg`。使用现有云存储读取权限，无需新云函数、录音授权、语音插件或在线 TTS。第一次打开工具时下载语音并按环境缓存；下载失败会提示重试，点问号可看拼写。进度只保存在当前设备。
+把 `apps/miniprogram/cloud-storage/phonics/` 里的语音包（`town-v4.bin` 字母音和小镇、`words-v3.bin` 单词、`talk-pep3a-v3.bin` 到 `talk-pep6b-v3.bin` 每册一个对话包）和 `cloud-storage/share/phonics.jpg` 分别上传到测试和正式环境的 `phonics/`、`share/`。云端旧的 `town-v1.bin` 到 `town-v3.bin`、`words-v1.bin`、`words-v2.bin` 和 `talk-*-v1.bin`、`talk-*-v2.bin` 不要删，已发布的旧版还在用。使用现有云存储读取权限，无需新云函数、录音授权、语音插件或在线 TTS。第一次打开工具时下载字母音、单词和当前这一册的对话，并按环境缓存，换课本时再下载那一册；下载失败会提示重试，点问号可看拼写。进度只保存在当前设备。
 
-语音包已生成。仅在改词表或声音时才需重建：在 `apps/miniprogram/` 用 Node 22.14+ 和 ffmpeg，依次运行 `npm install --prefix .cache/phonics kokoro-js@1.2.1`、`node --experimental-strip-types scripts/build-phonics-audio.mjs`。第一次需下载开源字母音和模型，缓存不入库。更新语音包要同步递增脚本和 `src/subphonics/voice.ts` 中的文件名与缓存版本，保留旧文件供旧版读取。发布前用真机试听组合音、例词、整句及切后台后的重播，检查低音量和静音开关。
+语音包已生成。仅在改词表或声音时才需重建：在 `apps/miniprogram/` 用 Node 22.14+ 和 ffmpeg，依次运行 `npm install --prefix .cache/phonics kokoro-js@1.2.1`、`node scripts/build-phonics-audio.mjs`（只补缺的包，后面带包名可重录指定的包）。第一次需下载开源字母音和模型，缓存不入库。脚本会把每段先压成手机播放的 MP3，再用本机语音识别（Whisper，只在构建时用）听写；和原文读音不符就换音色或语速重录，仍不符的会列出来人工听。对话按整句合成、整句播放，不在手机上拆句或逐个字母朗读。改了台词或词表后运行 `node scripts/check-phonics-journey.mjs --decode` 查漏录。更新语音包要递增 `src/subphonics/clips.ts` 里的包名版本，保留旧文件供旧版读取。发布前用真机试听组合音、例词、整句及切后台后的重播，检查低音量和静音开关。
 
 **云存储文件（工具分享图）**
 
@@ -180,7 +180,7 @@
 - [ ] 数据库集合权限是「所有用户不可读写」
 - [ ] 订阅消息模板已选用，字段和 `remind.config.json` 一致
 - [ ] 隐私指引已勾选「用户信息」「剪切板」「相册（仅写入）」，且审核通过
-- [ ] 两个云环境的存储里都有 `fonts/copybook-kai.ttf`、`pinyin/pinyin-v4.bin`、`phonics/town-v1.bin` 和 `share/phonics.jpg`，`.env` 已填 `VITE_CLOUD_STORAGE_DEV`、`VITE_CLOUD_STORAGE_PROD`
+- [ ] 两个云环境的存储里都有 `fonts/copybook-kai.ttf`、`pinyin/pinyin-v4.bin`、`phonics/` 下的 10 个语音包和 `share/phonics.jpg`，`.env` 已填 `VITE_CLOUD_STORAGE_DEV`、`VITE_CLOUD_STORAGE_PROD`
 - [ ] 基础库最低版本 ≥ 2.32.3
 - [ ] 服务类目是不需要资质的工具类
 - [ ] 真机试过：登录选头像昵称、复制邀请码、设置提醒、生成字帖是楷体、保存练习图片、保存 PDF、3D 太阳系能拖动旋转、双指缩放、点星球能看到文字讲解；3D 几何体能拖动旋转、点棱和顶点会计数、每种几何体都能拖滑块展开、离开「打印题目」回来画面还在、打印题目能保存

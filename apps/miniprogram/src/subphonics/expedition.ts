@@ -1,4 +1,4 @@
-import { computed, ref, type InjectionKey } from 'vue'
+import { computed, ref, watch, type InjectionKey } from 'vue'
 import { isEn, t } from '@/i18n'
 import { bookBy, books, unitWords } from './books'
 import { bookWins, emptyRun, restoreJourney, runId, stages } from './campaign'
@@ -67,6 +67,7 @@ export function useExpedition(legacy: TownSave, audio: ReturnType<typeof useVoic
     save()
   }
   choose(data.value.book, data.value.unit)
+  watch(() => book.value.id, id => audio.open(id), { immediate: true })
   return { data, book, unit, play, words, id, run, wins, stage, sites, field, title, mission,
     save, saveFailed, panel, selected, choose, audio, tune }
 }

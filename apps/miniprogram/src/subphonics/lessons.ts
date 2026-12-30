@@ -5,6 +5,8 @@ export const ipa: Record<string, string> = {
   u: 'ʌ', v: 'v', w: 'w', x: 'ks', y: 'j', z: 'z', sh: 'ʃ', ch: 'tʃ', th: 'θ', ng: 'ŋ',
   ay: 'eɪ', eye: 'aɪ', oh: 'oʊ', ee: 'iː', oo: 'uː', shortoo: 'ʊ',
   ar: 'ɑɹ', or: 'ɔɹ', ir: 'ɝ', air: 'ɛɹ', ow: 'aʊ', oy: 'ɔɪ',
+  // 主线单词才用到的音，录在单词包里。
+  dh: 'ð', aw: 'ɔ', uh: 'ə', eer: 'ɪɹ', yoo: 'juː', wuh: 'wʌ',
 }
 
 function word(zh: string, spelling: string) {

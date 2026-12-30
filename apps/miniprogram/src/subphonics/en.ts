@@ -323,7 +323,7 @@ export const PACK_EN: Record<string, string> = {
   "复习": "Review",
   "选出缺少的音块": "Pick the missing sound",
   "用音块拼出单词": "Build the word with sounds",
-  "点对话听拼读，点橙色按钮出发。": "Tap a line to hear the sounds. Tap orange to go.",
+  "点对话再听一遍，点橙色按钮出发。": "Tap a line to hear it again. Tap orange to go.",
   "全对得三星，错三次以内得两星。重玩保留最高星。": "Perfect: 3 stars. Up to 3 mistakes: 2. Your best score stays.",
   "下一块是 {part}": "Next tile: {part}",
   "本册点亮": "Units lit",

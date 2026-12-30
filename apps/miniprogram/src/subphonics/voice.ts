@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { cloudFile } from '@/config'
-import { voiceKeys } from './lessons'
+import { packOf, talkPack, TOWN_PACK, WORD_PACK } from './clips'
 
 type Files = {
   readFile(opts: { filePath: string; success(r: { data: ArrayBuffer }): void; fail(e: unknown): void }): void
@@ -14,20 +14,21 @@ type Platform = {
   cloud?: { downloadFile(opts: { fileID: string; success(r: { tempFilePath: string }): void; fail(e: unknown): void }): void }
 }
 
-export function unpack(data: ArrayBuffer) {
+type Clips = (key: string) => ArrayBuffer | undefined
+export function unpack(data: ArrayBuffer): Clips {
   const bytes = new Uint8Array(data)
   if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'UPH1') throw Error('Invalid voice pack')
   const start = 8 + new DataView(data).getUint32(4, true)
   if (start > Math.min(24000, bytes.length)) throw Error('Invalid voice index')
   const index: Record<string, [number, number]> = JSON.parse(String.fromCharCode(...bytes.subarray(8, start)))
   let offset = 0
-  for (const key of voiceKeys()) {
-    const [p, size] = index[key] || []
+  for (const [key, [p, size]] of Object.entries(index)) {
     if (p !== offset || !Number.isInteger(size) || size < 100 || bytes[start + p] !== 255) throw Error(`Invalid clip ${key}`)
     offset += size
   }
   if (start + offset !== bytes.length) throw Error('Incomplete voice pack')
   return (key: string) => {
+    if (!index[key]) return undefined
     const [p, size] = index[key]
     return data.slice(start + p, start + p + size)
   }
@@ -36,14 +37,12 @@ export function unpack(data: ArrayBuffer) {
 export function useVoice() {
   const api = wx as unknown as Platform
   const fs = api.getFileSystemManager()
-  const source = cloudFile('phonics/town-v1.bin')
   const root = api.env.USER_DATA_PATH
-  const tag = [...source].reduce((a, ch) => (31 * a + ch.charCodeAt(0)) >>> 0, 0)
-  const cache = `${root}/town-v1-${tag}.bin`
   const status = ref<'loading' | 'ready' | 'error'>('loading')
   const playing = ref('')
-  let clip: ReturnType<typeof unpack> | undefined
-  let loading: Promise<void> | undefined
+  // 小镇基础音和单词包常驻，对话包只留当前这一册。
+  const packs = new Map<string, Promise<Clips>>()
+  let book = ''
   let active: (() => void) | undefined
   let serial = 0
   let disposed = false
@@ -52,27 +51,53 @@ export function useVoice() {
     fs.readFile({ filePath, success: res => resolve(res.data), fail: reject })
   })
 
-  async function load() {
+  async function load(name: string) {
+    const source = cloudFile(`phonics/${name}.bin`)
+    const tag = [...source].reduce((a, ch) => (31 * a + ch.charCodeAt(0)) >>> 0, 0)
+    const cache = `${root}/${name}-${tag}.bin`
     try {
-      clip = unpack(await read(cache))
+      return unpack(await read(cache))
     } catch {
       if (!api.cloud || !source) throw Error('Cloud storage unavailable')
       const temp = await new Promise<string>((resolve, reject) => {
         api.cloud!.downloadFile({ fileID: source, success: r => resolve(r.tempFilePath), fail: reject })
       })
-      clip = unpack(await read(temp))
+      const clips = unpack(await read(temp))
       fs.copyFile({ srcPath: temp, destPath: cache, fail: ignore })
+      return clips
     }
   }
+  /** 同一个包只下载一次；失败后不缓存，下次播放或点重试会重新下载。 */
+  function pack(name: string) {
+    let job = packs.get(name)
+    if (!job) {
+      job = load(name)
+      packs.set(name, job)
+      job.catch(() => { if (packs.get(name) === job) packs.delete(name) })
+    }
+    return job
+  }
+  function preload() {
+    if (disposed) return
+    pack(WORD_PACK).catch(ignore)
+    if (book) pack(talkPack(book)).catch(ignore)
+  }
 
-  function prepare() {
-    if (loading) return loading
+  /** 换课本时提前下载这一册的对话。 */
+  function open(id: string) {
+    if (book && book !== id) packs.delete(talkPack(book))
+    book = id
+    if (status.value === 'ready') preload()
+  }
+
+  async function prepare() {
     status.value = 'loading'
-    loading = (clip ? Promise.resolve() : load()).then(() => {
-      if (disposed) clip = undefined
-      else status.value = 'ready'
-    }).catch(() => { status.value = 'error' }).finally(() => { loading = undefined })
-    return loading
+    try {
+      await pack(TOWN_PACK)
+      if (disposed) return
+      status.value = 'ready'
+      preload()
+    } catch { status.value = 'error' }
   }
 
   function stop() {
@@ -85,17 +110,21 @@ export function useVoice() {
   async function say(keys: string | string[]) {
     stop()
     const id = serial
-    if (status.value === 'loading') await prepare()
-    if (status.value !== 'ready' || !clip || disposed || serial !== id) return
+    const current = () => serial === id && !disposed
     for (const key of typeof keys === 'string' ? [keys] : keys) {
-      if (serial !== id || disposed) break
-      const path = `${root}/town-${Date.now()}-${id}.mp3`
+      if (!current()) break
+      let path = ''
       try {
-        fs.writeFileSync(path, clip(key))
+        const clip = (await pack(packOf(key, book)))(key)
+        if (!current()) break
+        if (!clip) throw Error(`No recording: ${key}`)
+        status.value = 'ready'
+        path = `${root}/town-${Date.now()}-${id}.mp3`
+        fs.writeFileSync(path, clip)
         playing.value = key
         await new Promise<void>((resolve, reject) => {
           const player = uni.createInnerAudioContext()
-          const timer = setTimeout(() => finish(true), 7000)
+          const timer = setTimeout(() => finish(true), 20000)
           function finish(failed = false) {
             if (active !== cancel) return
             active = undefined
@@ -119,10 +148,10 @@ export function useVoice() {
         }
         break
       } finally {
-        fs.unlink({ filePath: path, fail: ignore })
+        if (path) fs.unlink({ filePath: path, fail: ignore })
       }
     }
   }
 
-  return { status, playing, say, stop, prepare, dispose() { disposed = true; stop(); clip = undefined } }
+  return { status, playing, say, stop, prepare, open, dispose() { disposed = true; stop(); packs.clear() } }
 }

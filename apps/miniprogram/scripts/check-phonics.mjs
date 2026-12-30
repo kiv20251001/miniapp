@@ -41,7 +41,7 @@ assert.equal(goal(forged[0]), 'find')
 const progress = restore([{ stamps: [2, 0, 1], written: [2, 1, 0], done: true }], stops.length)
 assert.deepEqual(progress.map(goal), ['won', 'find'])
 
-const pack = readFileSync(new URL('../cloud-storage/phonics/town-v1.bin', import.meta.url))
+const pack = readFileSync(new URL('../cloud-storage/phonics/town-v4.bin', import.meta.url))
 assert.equal(pack.toString('ascii', 0, 4), 'UPH1')
 const startAt = 8 + pack.readUInt32LE(4)
 const index = JSON.parse(pack.toString('ascii', 8, startAt))

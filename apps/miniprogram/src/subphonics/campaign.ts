@@ -1,6 +1,6 @@
 import { books, bookBy, unitWords, type Book, type Unit } from './books'
 import { mix, type GardenWord } from './game'
-import { tokens, voiceKeys } from './lessons'
+import { tokens } from './lessons'
 import { playOfUnit } from './play'
 
 // 保留旧存档的里程碑编号。实际发现顺序和玩法由地图上的目标决定。
@@ -86,9 +86,8 @@ export function nextStop(data: Journey) {
   return fresh.find(s => s.book.id === data.book) || fresh[0]
 }
 
-const recorded = new Set(voiceKeys())
 export function wordAudio(word: GardenWord) {
-  return recorded.has(word.text) ? [word.text] : word.parts.flatMap(p => p.sound && recorded.has('/' + p.sound) ? ['/' + p.sound] : [])
+  return [word.text]
 }
 export function challenge(unit: Unit, step: number, index = lamps[step], activity?: 'hunt' | 'repair' | 'build' | 'listen') {
   const stage = activity ?? stages[step]

@@ -218,7 +218,7 @@ export const garden: GardenWord[] = [
   spell('花苞', 'bud', '植物', 'a plant', 'b u d'),
   spell('根', 'root', '植物', 'a plant', 'r oo t'),
   spell('玫瑰', 'rose', '植物', 'a plant', 'r o:oh se:z'),
-  spell('藤', 'vine', '植物', 'a plant', 'v i:eye ne:'),
+  spell('藤', 'vine', '植物', 'a plant', 'v i:eye n e:'),
   spell('干草', 'hay', '植物', 'a plant', 'h ay'),
 ]
 export function nextCrop(used: string[]) {
@@ -271,8 +271,8 @@ export const topics: Record<string, GardenWord[]> = {
     fromLesson('jam', '食物', 'a food'),
     fromLesson('cake', '食物', 'a food'),
     fromLesson('milk', '食物', 'a food'),
-    spell('汉堡', 'burger', '食物', 'a food', 'b ur:ir g er:'),
-    spell('薯条', 'fries', '食物', 'a food', 'f r ie:eye s'),
+    spell('汉堡', 'burger', '食物', 'a food', 'b ur:ir g er:ir'),
+    spell('薯条', 'fries', '食物', 'a food', 'f r ie:eye s:z'),
     spell('米饭', 'rice', '食物', 'a food', 'r i:eye ce:s'),
     spell('火腿', 'ham', '食物', 'a food', 'h a m'),
     spell('汤', 'soup', '食物', 'a food', 's ou:oo p'),
@@ -318,7 +318,7 @@ export const topics: Record<string, GardenWord[]> = {
     spell('飞蛾', 'moth', '动物', 'an animal', 'm o th'),
   ],
   pitch: [
-    spell('球', 'ball', '运动', 'a sport', 'b a ll:l'),
+    spell('球', 'ball', '运动', 'a sport', 'b a:aw ll:l'),
     spell('踢', 'kick', '运动', 'a sport', 'k i ck:k'),
     spell('球门', 'goal', '运动', 'a sport', 'g oa:oh l'),
     spell('队伍', 'team', '运动', 'a sport', 't ea:ee m'),
@@ -346,7 +346,7 @@ export const topics: Record<string, GardenWord[]> = {
     fromLesson('boat', '码头', 'a pier word'),
     fromLesson('ship', '码头', 'a pier word'),
     spell('码头', 'dock', '码头', 'a pier word', 'd o ck:k'),
-    spell('绳子', 'rope', '码头', 'a pier word', 'r o:oh pe:'),
+    spell('绳子', 'rope', '码头', 'a pier word', 'r o:oh p e:'),
     fromLesson('wheel', '码头', 'a pier word'),
   ],
   mill: [
@@ -367,7 +367,7 @@ export const topics: Record<string, GardenWord[]> = {
   cave: [
     spell('山洞', 'cave', '山洞', 'a cave word', 'c a:ay v e:'),
     spell('石头', 'rock', '山洞', 'a cave word', 'r o ck:k'),
-    spell('宝石', 'gem', '山洞', 'a cave word', 'g e m'),
+    spell('宝石', 'gem', '山洞', 'a cave word', 'g:j e m'),
     spell('球棒', 'bat', '山洞', 'a cave word', 'b a t'),
     fromLesson('coin', '山洞', 'a cave word'),
   ],

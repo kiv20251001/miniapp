@@ -15,8 +15,7 @@ import { TOOL_SHARE_TITLES, toolMoments, toolShare, useSearchTitle } from '@/uti
 import { isEn, t } from '@/i18n'
 import { albumKeys, albumOf, animalWords, badgeAt, canBuild, collectWord, critterAt, critters, cropWords, findTopic, fishWords, foodWords, garden, goodsOf, houseCap, menuAt, neighbors, nextCrop, nextPet, nextTopic, nodes, palHome, palHungry, palMood, palStage, petSlots, pickWord, placeBy, places, plotAt, plotCount, propOf, rankCost, restoreTown, ripe, RIPE_MS, sampleTopic, tiles, WORLD_H, yardHouse, yardPet, yardWater, type GardenWord, type Neighbor, type Place, type Point } from './game'
 import { bookWord } from './books'
-import { lineKeys } from './play'
-import { ipa, stops, tokens, voiceKeys, type Word } from './lessons'
+import { ipa, stops, tokens, wordKey, type Word } from './lessons'
 import { useVoice } from './voice'
 import { useMap } from './map'
 import { useTune } from './tune'
@@ -59,7 +58,6 @@ const craft = ref<Word | GardenWord | null>(null)
 const craftKind = ref<'chop' | 'shoo' | 'raise' | 'plant' | 'water' | 'reap' | 'dig' | 'keep' | 'feed' | 'play' | 'form' | 'buy' | 'serve' | 'drive' | 'fish' | 'zoo' | 'visit' | ''>('')
 const spellNote = ref<{ rule: string; ruleEn: string } | null>(null)
 const lastPick = ref<Record<string, string>>({})
-const spoken = new Set(voiceKeys())
 const craftId = ref('')
 const hold = ref(-1)
 const building = ref(false)
@@ -576,10 +574,6 @@ function keepWord(id: string, word: string) {
   if (id === 'fish') leap.value = { word, at: Date.now() }
   return { album: got.album, added: got.added, gain: got.added ? 1 + (rich ? 1 : 0) : 0, praise: key ? keptPraise[key] : '' }
 }
-function sayLine(line: string) {
-  const keys = lineKeys(line, spoken)
-  return keys.length ? audio.say(keys) : undefined
-}
 function offer(id: string) {
   const word = nextTopic(id, lastPick.value[id] || '')
   lastPick.value = { ...lastPick.value, [id]: word.text }
@@ -719,15 +713,13 @@ function listen() {
     return
   }
   if (!item.value) return
-  if (spoken.has(item.value.text)) return audio.say(item.value.text)
-  const sounds = item.value.parts.filter(p => p.sound).map(p => '/' + p.sound)
-  return sounds.length ? audio.say(sounds) : undefined
+  return audio.say(item.value.text)
 }
 function demonstrate() {
   if (busy.value || !item.value) return
   sounding.value = -1
   const sounds = item.value.parts.filter(p => p.sound).map(p => '/' + p.sound)
-  void audio.say(spoken.has(item.value.text) ? [...sounds, item.value.text] : sounds)
+  void audio.say([...sounds, item.value.text])
 }
 async function retryVoice() {
   await audio.prepare()
@@ -1026,9 +1018,8 @@ function blend(i: number) {
     message.value = job === 'grow' ? t('发芽了') : job === 'load' ? t('装上去了') : job === 'order' ? t('装好了') : t('找到了')
     reward()
   }
-  if (spoken.has(current.text)) void audio.say(sound ? ['/' + sound, current.text] : current.text)
-  else if (sound) void audio.say('/' + sound)
-  later(clearTask, 1550)
+  void audio.say(sound ? ['/' + sound, current.text] : current.text)
+  later(clearAfterVoice, 1550)
 }
 function growYard() {
   joy.value = Date.now()
@@ -1143,7 +1134,7 @@ function pick(i: number) {
   if (placed.value.length < answer.value.length) {
     vibrate('light')
     tune.tap()
-    if (reply) void sayLine(tray.value[i])
+    if (reply) void audio.say(wordKey(tray.value[i]))
     return
   }
   busy.value = true
@@ -1157,11 +1148,11 @@ function pick(i: number) {
   }
   reward()
   vibrate('medium')
-  const advance = () => {
-    if (playing.value) { later(advance, 150); return }
-    clearTask()
-  }
-  later(advance, reply ? 2300 : 1450)
+  later(clearAfterVoice, reply ? 2300 : 1450)
+}
+function clearAfterVoice() {
+  if (playing.value) later(clearAfterVoice, 150)
+  else clearTask()
 }
 let paused = false
 let clockTimer: ReturnType<typeof setInterval> | undefined

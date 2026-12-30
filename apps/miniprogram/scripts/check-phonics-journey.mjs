@@ -1,18 +1,46 @@
 // node scripts/check-phonics-journey.mjs — no WeChat runtime, cloud access or build output.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const bundle = await build({
   stdin: {
-    contents: ['campaign', 'books', 'lessons', 'play', 'talks', 'trail', 'field', 'game', 'town', 'arcade'].map(name => `export * from './${name}'`).join('\n'),
+    contents: ['campaign', 'books', 'lessons', 'play', 'clips', 'talks', 'trail', 'field', 'game', 'town', 'arcade'].map(name => `export * from './${name}'`).join('\n'),
     resolveDir: fileURLToPath(new URL('../src/subphonics/', import.meta.url)),
   },
   bundle: true, platform: 'node', format: 'esm', write: false,
 })
 const game = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString('base64')}`)
 const { books, stages, emptyRun, advance, restoreJourney, runId, challenge, nextStop, lamps, score } = game
-const keys = new Set(game.voiceKeys())
+// 每句对话、回信和每个单词都必须有自己的录音，不能靠字母音拼。
+const recordings = new Map()
+for (const name of [game.TOWN_PACK, game.WORD_PACK, ...books.map(book => game.talkPack(book.id))]) {
+  const file = readFileSync(new URL(`../cloud-storage/phonics/${name}.bin`, import.meta.url))
+  assert.equal(file.toString('ascii', 0, 4), 'UPH1')
+  const start = 8 + file.readUInt32LE(4)
+  assert(start < 24000, `${name} index is too long`)
+  const index = JSON.parse(file.toString('ascii', 8, start))
+  const clips = new Set()
+  let end = start
+  for (const [key, [offset, size]] of Object.entries(index)) {
+    assert.equal(start + offset, end, key)
+    assert.equal(file[end], 255, key)
+    end += size
+    clips.add(key)
+    if (process.argv.includes('--decode')) {
+      const pcm = execFileSync('ffmpeg', ['-v', 'error', '-xerror', '-i', 'pipe:0', '-ac', '1', '-ar', '24000', '-f', 's16le', 'pipe:1'], { input: file.subarray(end - size, end) })
+      const seconds = pcm.length / 48000
+      const count = key.split(' ').length
+      assert(seconds > (count > 2 ? count * .16 : .1) && seconds < 1.6 + count * .75, `${name} ${key}: ${seconds.toFixed(2)}s`)
+    }
+  }
+  assert.equal(end, file.length)
+  recordings.set(name, clips)
+}
+const heard = (key, book) => assert(recordings.get(game.packOf(key, book)).has(key), `${book}: no recording for "${key}"`)
+for (const word of game.vocabulary()) heard(word, 'pep3a')
 const legacy = { book: '', unit: 0, beat: 0 }
 let data = restoreJourney(null, legacy)
 assert.equal(data.book, 'pep3a')
@@ -55,6 +83,10 @@ for (const book of books) {
     const play = game.playOfUnit(unit)
     assert(play.turns.length >= 4 && play.reply && play.replyZh)
     assert.equal(new Set(play.words).size, 6)
+    const lesson = [...play.turns.map(turn => turn.en), play.reply].join(' ').toLowerCase()
+    for (const word of play.words) assert(new RegExp(`\\b${word}\\b`).test(lesson), `${unit.zh} 对话里没有 ${word}`)
+    for (const line of [...play.turns.map(turn => turn.en), play.reply]) heard(line, book.id)
+    for (const token of game.tokens(play.reply)) heard(game.wordKey(token), book.id)
     const lit = []
     const order = [5, 1, 4, 2, 0, 3]
     const spots = game.fieldSpots(unit)
@@ -109,8 +141,8 @@ for (const book of books) {
         assert.equal(q.word.text, spot.word)
         assert.equal(q.answer.join(''), q.word.text)
         assert(game.wordAudio(q.word).length)
-        for (const key of game.wordAudio(q.word)) assert(keys.has(key), key)
-        for (const part of q.word.parts) if (part.sound) assert(game.ipa[part.sound] && keys.has('/' + part.sound), q.word.text)
+        assert.deepEqual(game.wordAudio(q.word), [q.word.text])
+        for (const part of q.word.parts) if (part.sound) { assert(game.ipa[part.sound]); heard('/' + part.sound, book.id) }
         lit.push(q.word.text)
         allWords.add(q.word.text)
       }
